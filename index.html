@@ -78,13 +78,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* Hero 仰视图：叶片铺满四周，遮罩放宽避免切掉叶片 */
 .flowwrap::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(ellipse 66% 66% at 50% 50%,transparent 52%,rgba(6,19,31,.5) 80%,#06131F 100%)}
-.visual-hero{aspect-ratio:3/2}
-/* 图片自带椭圆 alpha 渐隐，这里不再叠加遮罩，避免二次衰减发灰 */
-/* 用 lighten 混合：图片暗部自动让位给页面底色，只保留风机亮部，天然无边框 */
+/* 实景照片：做成带圆角的图片卡片，边界是设计的一部分，不做隐性融合 */
+.visual-hero{aspect-ratio:3/2;border-radius:14px;overflow:hidden;
+  border:1px solid rgba(126,172,200,.16);
+  box-shadow:0 26px 70px -18px rgba(0,0,0,.78)}
 .visual-hero img{
   -webkit-mask-image:none;mask-image:none;
-  inset:0;width:100%;height:100%;object-fit:contain;
-  mix-blend-mode:lighten;filter:saturate(1.05) contrast(1.04)}
+  inset:0;width:100%;height:100%;object-fit:cover;animation:none;
+  filter:saturate(.93) contrast(1.04) brightness(.96)}
+.visual-hero::after{display:none}
 @keyframes flowBreath{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.045) translate(-.6%,.4%)}}
 
 /* 大屏 */
