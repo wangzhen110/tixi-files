@@ -5,8 +5,129 @@
     <meta name="robots" content="noindex" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>体系文件管理后台</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f4f6f8;
+        font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+        color: #1f2937;
+      }
+      .card {
+        width: 360px;
+        max-width: calc(100vw - 32px);
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, .06);
+      }
+      h1 { font-size: 20px; margin: 0 0 8px; }
+      p.sub { font-size: 13px; color: #6b7280; margin: 0 0 24px; line-height: 1.6; }
+      label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+      input {
+        width: 100%;
+        padding: 12px 14px;
+        font-size: 16px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        outline: none;
+      }
+      input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+      button {
+        width: 100%;
+        margin-top: 16px;
+        padding: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        color: #fff;
+        background: #2563eb;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      button:disabled { background: #93c5fd; cursor: wait; }
+      .err { color: #dc2626; font-size: 13px; min-height: 20px; margin-top: 12px; }
+      .hint { font-size: 12px; color: #9ca3af; margin-top: 20px; line-height: 1.6; }
+    </style>
   </head>
   <body>
-    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+    <div class="card">
+      <h1>体系文件管理后台</h1>
+      <p class="sub">输入你自己的密码进入后台。令牌已加密存储，密码错误无法解出令牌。</p>
+      <label for="pwd">你的密码</label>
+      <input id="pwd" type="password" autocomplete="current-password" placeholder="请输入密码" />
+      <button id="go">进入后台</button>
+      <div class="err" id="err"></div>
+      <div class="hint">前台浏览不需要密码：<a href="../">查看文件</a></div>
+    </div>
+
+    <script>
+      const PAYLOAD = {"v":1,"s":"0VucZmu7Uj4Yk7Rw5mJt3w==","i":"2R8XeckqafCD8wTz","d":"l9h6SojICL+eKryqoOFlMjbmgbPfMbsgqfzQYRXmcgSFNkQsGZJrwyR9NccsnBZfcnX4MFcjikDFVEIkalr8pdweDtW5b+ZdacL4tXbZ4n/OQUN05JlpyZj2exaFmmwpnpSGY/fe/1+LN9TLp2LRYU7qgFA+qp8Ee7SvI6qAgAE/SDIalNky0KAPSxnQ73AIrDTxmgDtBDmBEr4dnrwWh7VTNttsjyBRRuFCrTA3157AVViNYndjvv+8JuPW4DUEF+zDBix1qlHm7JHEmuI+RkcfpqOkkiSyJvqkLDZ1IpUnjjO0llw0JaRvRN1Y7J9eOPAXYJyO8uOm3i4GOgI3x+wr+Czb9kEPRHqikKfiM1DmIadMRLjP","it":600000};
+      const errEl = document.getElementById('err');
+      const goBtn = document.getElementById('go');
+      const pwdEl = document.getElementById('pwd');
+
+      function b64ToBytes(s) {
+        const bin = atob(s);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      async function deriveKey(password, saltB64, iterations) {
+        const base = await crypto.subtle.importKey(
+          'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']
+        );
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: b64ToBytes(saltB64), iterations, hash: 'SHA-256' },
+          base,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+      }
+
+      async function unlock() {
+        errEl.textContent = '';
+        const password = pwdEl.value;
+        if (!password) { errEl.textContent = '请输入密码'; return; }
+        goBtn.disabled = true;
+        goBtn.textContent = '正在解密…';
+        try {
+          const key = await deriveKey(password, PAYLOAD.s, PAYLOAD.it);
+          const plain = await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv: b64ToBytes(PAYLOAD.i) },
+            key,
+            b64ToBytes(PAYLOAD.d)
+          );
+          const user = JSON.parse(new TextDecoder().decode(plain));
+          // 只有解密成功才把登录态写入，Sveltia 会自动读取并进入
+          localStorage.setItem('sveltia-cms.user', JSON.stringify(user));
+          pwdEl.value = '';
+          const script = document.createElement('script');
+          script.src = 'https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js';
+          document.body.appendChild(script);
+        } catch (e) {
+          errEl.textContent = '密码错误，请重试';
+          goBtn.disabled = false;
+          goBtn.textContent = '进入后台';
+        }
+      }
+
+      goBtn.addEventListener('click', unlock);
+      pwdEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') unlock(); });
+
+      // 已登录状态直接进后台
+      if (localStorage.getItem('sveltia-cms.user')) {
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js';
+        document.body.appendChild(script);
+      }
+    </script>
   </body>
 </html>
