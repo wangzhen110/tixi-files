@@ -99,8 +99,23 @@ button,input{font:inherit;color:inherit}
 
 /* 文件表 */
 .panel{border:1px solid var(--line);border-radius:5px;background:var(--surface);overflow:hidden}
-.thead{display:flex;padding:9px 16px;background:#F8FAFC;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);font-weight:600}
-.thead .c1{flex:1}.thead .c2{width:92px;text-align:right}.thead .c3{width:220px;text-align:right}
+.thead{display:flex;align-items:center;gap:12px;padding:9px 16px;background:#F8FAFC;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);font-weight:600}
+.thead .c1{flex:1;min-width:0}
+.thead .c4{width:88px;text-align:right;flex-shrink:0}
+.thead .c2{width:92px;text-align:right;flex-shrink:0}
+.thead .c3{width:220px;text-align:right;flex-shrink:0}
+.th{display:inline-flex;align-items:center;gap:3px;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;white-space:nowrap}
+.th:hover{color:var(--brand)}
+.th .ar{font-size:9px;line-height:1;opacity:.28;transition:opacity .12s}
+.th.on{color:var(--brand)}
+.th.on .ar{opacity:1}
+/* 移动端排序条 */
+.sortbar{display:none;gap:6px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.sortbar::-webkit-scrollbar{display:none}
+.sortbar button{display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--muted);font-size:13px;white-space:nowrap;flex-shrink:0}
+.sortbar button.on{border-color:var(--brand);color:var(--brand);background:var(--brand-soft);font-weight:600}
+.sortbar button .ar{font-size:9px;opacity:.4}
+.sortbar button.on .ar{opacity:1}
 .row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line-soft);border-left:3px solid transparent}
 .row:last-child{border-bottom:none}
 .row:hover{background:#F8FAFC;border-left-color:var(--brand)}
@@ -110,6 +125,8 @@ button,input{font:inherit;color:inherit}
 .nm{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
 .nm .ic{color:var(--brand)}
 .nm .tx{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm{width:88px;text-align:right;color:var(--muted);font-size:12px;flex-shrink:0;font-variant-numeric:tabular-nums}
+.tm .dim{opacity:.45}
 .sz{width:92px;text-align:right;color:var(--muted);font-size:13px;flex-shrink:0}
 .op{width:220px;display:flex;gap:6px;justify-content:flex-end;flex-shrink:0;flex-wrap:wrap}
 .empty{padding:52px 20px;text-align:center;color:var(--muted)}
@@ -174,9 +191,13 @@ button,input{font:inherit;color:inherit}
   .toolbar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));margin:0;z-index:30}
   .toolbar .btn{flex:1;height:42px;font-size:15px}
   .thead{display:none}
+  .sortbar{display:flex}
   .row{flex-wrap:wrap;padding:12px 14px;gap:8px}
   .nm{flex:1 1 100%;font-size:15px}
-  .sz{width:auto;text-align:left;margin-left:28px;font-size:12px}
+  .sz{width:auto;text-align:left;margin-left:8px;font-size:12px}
+  .tm{width:auto;text-align:left;margin-left:28px;font-size:12px}
+  .tm:empty{display:none}
+  .tm:empty + .sz{margin-left:28px}
   .op{width:auto;margin-left:auto;flex-wrap:nowrap}
   .toast{bottom:82px}
 }
@@ -238,6 +259,11 @@ button,input{font:inherit;color:inherit}
       <div id="msg"></div>
       <nav class="crumb" id="crumb"></nav>
       <div class="page-head"><h1 id="title">全部文件</h1><span class="count" id="count"></span></div>
+      <div class="sortbar" id="sortbar">
+        <button data-sk="name">名称<span class="ar">▲</span></button>
+        <button data-sk="time" title="按文件最后一次提交时间排序（新上传或重命名都会刷新）">上传时间<span class="ar">▲</span></button>
+        <button data-sk="size">大小<span class="ar">▲</span></button>
+      </div>
       <div class="dropzone" id="dropzone">
         <div class="dz-t">拖拽文件到此处上传</div>
         <div class="dz-s">上传到当前打开的文件夹</div>
@@ -341,9 +367,104 @@ async function afterChange(){
   if(!ok)toast('操作已完成，但目录索引同步失败，请稍后刷新页面重试');
 }
 function pathOf(dir){return (path?ROOT+'/'+path:ROOT)+(dir?'/'+dir:'');}
-function sortItems(a){return a.slice().sort((x,y)=>{if(x.type!==y.type)return x.type==='dir'?-1:1;return x.name.localeCompare(y.name,'zh-CN');});}
 function fileIconId(n){const x=n.toLowerCase();if(/\.(png|jpg|jpeg|gif|webp|bmp)$/.test(x))return 'i-img';return 'i-file';}
 function fmtSize(b){if(b<1024)return b+' B';if(b<1048576)return (b/1024).toFixed(1)+' KB';if(b<1073741824)return (b/1048576).toFixed(1)+' MB';return (b/1073741824).toFixed(1)+' GB';}
+
+/* ---------- 排序 ---------- */
+// 排序偏好持久化：名称升序 / 时间降序 / 大小降序
+const SORT_STORE='tixi-sort';
+let sort={key:'name',dir:1};
+try{
+  const s=JSON.parse(localStorage.getItem(SORT_STORE)||'null');
+  if(s&&['name','size','time'].includes(s.key)&&(s.dir===1||s.dir===-1))sort=s;
+}catch(e){}
+const SORT_LABEL={name:'名称',time:'上传时间',size:'大小'};
+
+// 时间缓存：path -> {s:sha,t:iso}，sha 变了（重传/改名）自动失效重取
+const TIME_STORE='tixi-time-cache';
+let TIME={};
+try{TIME=JSON.parse(localStorage.getItem(TIME_STORE)||'{}')||{};}catch(e){TIME={};}
+let timeSaving=false;
+function saveTime(){
+  if(timeSaving)return; timeSaving=true;
+  try{localStorage.setItem(TIME_STORE,JSON.stringify(TIME));}catch(e){}
+  timeSaving=false;
+}
+function timeOf(it){
+  if(!it||it.type==='dir')return '';
+  const c=TIME[it.path];
+  return c&&c.s===it.sha?c.t:'';
+}
+function fmtDate(iso){
+  if(!iso)return '';
+  const d=new Date(iso);
+  if(isNaN(d))return '';
+  const p=n=>String(n).padStart(2,'0');
+  return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function fmtDateFull(iso){
+  if(!iso)return '';
+  const d=new Date(iso);
+  if(isNaN(d))return '';
+  const p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+}
+const nameCmp=(a,b)=>String(a).localeCompare(String(b),'zh-CN',{numeric:true,sensitivity:'base'});
+function cmpItem(x,y){
+  if(x.type!==y.type)return x.type==='dir'?-1:1;      // 文件夹始终在前
+  const dir=sort.dir;
+  if(sort.key==='size'){
+    const r=(x.size||0)-(y.size||0);
+    if(r)return r*dir;
+  }else if(sort.key==='time'){
+    const a=timeOf(x),b=timeOf(y);
+    if(a&&b){if(a!==b)return (a<b?-1:1)*dir;}
+    else if(a!==b)return a?-1:1;                       // 已知时间的排在未知前面
+  }else{
+    const r=nameCmp(x.name,y.name);
+    if(r)return r*dir;
+  }
+  return nameCmp(x.name,y.name);
+}
+function setSort(key,dir){
+  if(dir===1||dir===-1)sort={key,dir};
+  else if(sort.key===key)sort={key,dir:-sort.dir};
+  else sort={key,dir:key==='name'?1:-1};               // 时间/大小默认从大到新/大到小
+  try{localStorage.setItem(SORT_STORE,JSON.stringify(sort));}catch(e){}
+  renderList();
+  if(sort.key==='time')ensureTimes(loadSeq);
+}
+
+/* 文件时间来自 Commits 接口（Contents 接口不返回任何时间字段） */
+async function fetchTime(it){
+  const segs=it.path.split('/').map(encodeURIComponent).join('/');
+  const r=await fetch('https://api.github.com/repos/'+REPO+'/commits?path='+segs+'&per_page=1',{
+    headers:{Authorization:'Bearer '+TOKEN,Accept:'application/vnd.github+json'},cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const arr=await r.json();
+  const iso=arr&&arr[0]&&arr[0].commit?arr[0].commit.committer.date:null;
+  if(iso){TIME[it.path]={s:it.sha,t:iso};saveTime();}
+  return iso;
+}
+let timeSeq=0;
+let loadSeq=0;
+let timePending=new Set();
+async function ensureTimes(seq){
+  const my=++timeSeq;
+  const todo=currentItems.filter(it=>it.type!=='dir'&&!timeOf(it));
+  if(!todo.length){if(timePending.size){timePending.clear();renderList();}return;}
+  todo.forEach(it=>timePending.add(it.path));
+  let i=0;
+  const worker=async()=>{
+    while(i<todo.length){
+      if(my!==timeSeq||seq!==loadSeq)return;
+      try{await fetchTime(todo[i++]);}catch(e){return;}
+    }
+  };
+  await Promise.all(Array.from({length:Math.min(5,todo.length)},worker));
+  todo.forEach(it=>timePending.delete(it.path));
+  if(my===timeSeq&&seq===loadSeq)renderList();
+}
 
 function renderCrumb(){
   const c=document.getElementById('crumb');
@@ -359,45 +480,79 @@ function renderCrumb(){
 
 async function load(){
   clearErr();renderCrumb();
+  const seq=++loadSeq;
   const listEl=document.getElementById('list');
   listEl.innerHTML='<div class="loading">正在加载…</div>';
   try{
     let items;try{items=await api('GET',pathOf(''));}catch(e){items=[];}
-    currentItems=sortItems(items.filter(i=>i.name!=='.gitkeep'));
+    if(seq!==loadSeq)return;
+    currentItems=items.filter(i=>i.name!=='.gitkeep');
     document.getElementById('count').textContent=currentItems.length+' 项';
-    if(!currentItems.length){listEl.innerHTML='<div class="empty">'+ico('i-folder')+'<p>这个文件夹是空的</p><span>点下方「新建文件夹」或「上传文件」开始</span></div>';renderTree();return;}
-    let h='<div class="thead"><span class="c1">名称</span><span class="c2">大小</span><span class="c3">操作</span></div>';
-    currentItems.forEach((it,idx)=>{
-      const isDir=it.type==='dir';
-      const raw=RAW+it.path.split('/').map(encodeURIComponent).join('/');
-      h+='<div class="row can-open" data-i="'+idx+'" title="双击打开"><div class="nm">'+ico(isDir?'i-folder':fileIconId(it.name))+'<span class="tx">'+esc(it.name)+'</span></div>';
-      h+='<div class="sz">'+(isDir?'文件夹':fmtSize(it.size||0))+'</div><div class="op">';
-      if(isDir)h+='<button class="btn sm" data-act="open" data-i="'+idx+'">打开</button>';
-      else h+='<a class="btn sm" href="'+raw+'" target="_blank">下载</a>';
-      h+='<button class="btn sm" data-act="rename" data-i="'+idx+'">'+ico('i-edit')+'重命名</button>';
-      h+='<button class="btn sm danger" data-act="del" data-i="'+idx+'">'+ico('i-trash')+'删除</button>';
-      h+='</div></div>';
-    });
-    listEl.innerHTML=h;
-    listEl.querySelectorAll('button[data-act]').forEach(b=>{
-      b.onclick=()=>{const it=currentItems[+b.dataset.i];const a=b.dataset.act;
-        if(a==='open'){path=path?path+'/'+it.name:it.name;closeDrawer();load();}
-        else if(a==='rename')renameItem(it);
-        else if(a==='del')deleteItem(it);
-      };
-    });
-    // 双击行打开：文件夹进入，文件弹窗预览
-    listEl.querySelectorAll('.row.can-open').forEach(r=>{
-      r.ondblclick=e=>{
-        if(e.target.closest('button,a'))return;      // 点在按钮/链接上不触发
-        const it=currentItems[+r.dataset.i];if(!it)return;
-        if(it.type==='dir'){path=path?path+'/'+it.name:it.name;closeDrawer();load();}
-        else openFile(it);
-      };
-    });
+    timePending.clear();
+    renderList();
     renderTree();
+    ensureTimes(seq);
   }catch(e){listEl.innerHTML='';showErr('读取失败：'+e.message);}
 }
+
+function renderList(){
+  const listEl=document.getElementById('list');
+  if(!currentItems.length){
+    listEl.innerHTML='<div class="empty">'+ico('i-folder')+'<p>这个文件夹是空的</p><span>点下方「新建文件夹」或「上传文件」开始</span></div>';
+    syncSortUI();return;
+  }
+  const view=currentItems.slice().sort(cmpItem);
+  const ar=k=>'<span class="ar">'+(sort.key===k?(sort.dir===1?'&#9650;':'&#9660;'):'&#9650;')+'</span>';
+  const on=k=>sort.key===k?' on':'';
+const TIP_TIME='按文件最后一次提交时间排序（新上传或重命名都会刷新）';
+  let h='<div class="thead">'
+    +'<span class="c1"><button type="button" class="th'+on('name')+'" data-sk="name">名称'+ar('name')+'</button></span>'
+    +'<span class="c4"><button type="button" class="th'+on('time')+'" data-sk="time" title="'+TIP_TIME+'">上传时间'+ar('time')+'</button></span>'
+    +'<span class="c2"><button type="button" class="th'+on('size')+'" data-sk="size">大小'+ar('size')+'</button></span>'
+    +'<span class="c3">操作</span></div>';
+  view.forEach((it,idx)=>{
+    const isDir=it.type==='dir';
+    const raw=RAW+it.path.split('/').map(encodeURIComponent).join('/');
+    const t=timeOf(it);
+    const cell=isDir?'':(t?'<span title="'+fmtDateFull(t)+'">'+fmtDate(t)+'</span>':(timePending.has(it.path)?'<span class="dim">…</span>':'—'));
+    h+='<div class="row can-open" data-i="'+idx+'" title="双击打开"><div class="nm">'+ico(isDir?'i-folder':fileIconId(it.name))+'<span class="tx">'+esc(it.name)+'</span></div>';
+    h+='<div class="tm">'+cell+'</div><div class="sz">'+(isDir?'文件夹':fmtSize(it.size||0))+'</div><div class="op">';
+    if(isDir)h+='<button class="btn sm" data-act="open" data-i="'+idx+'">打开</button>';
+    else h+='<a class="btn sm" href="'+raw+'" target="_blank">下载</a>';
+    h+='<button class="btn sm" data-act="rename" data-i="'+idx+'">'+ico('i-edit')+'重命名</button>';
+    h+='<button class="btn sm danger" data-act="del" data-i="'+idx+'">'+ico('i-trash')+'删除</button>';
+    h+='</div></div>';
+  });
+  listEl.innerHTML=h;
+
+  listEl.querySelectorAll('.th').forEach(b=>{b.onclick=()=>setSort(b.dataset.sk);});
+  listEl.querySelectorAll('button[data-act]').forEach(b=>{
+    b.onclick=()=>{const it=view[+b.dataset.i];if(!it)return;const a=b.dataset.act;
+      if(a==='open'){path=path?path+'/'+it.name:it.name;closeDrawer();load();}
+      else if(a==='rename')renameItem(it);
+      else if(a==='del')deleteItem(it);
+    };
+  });
+  // 双击行打开：文件夹进入，文件弹窗预览
+  listEl.querySelectorAll('.row.can-open').forEach(r=>{
+    r.ondblclick=e=>{
+      if(e.target.closest('button,a'))return;      // 点在按钮/链接上不触发
+      const it=view[+r.dataset.i];if(!it)return;
+      if(it.type==='dir'){path=path?path+'/'+it.name:it.name;closeDrawer();load();}
+      else openFile(it);
+    };
+  });
+  syncSortUI();
+}
+
+function syncSortUI(){
+  document.querySelectorAll('#sortbar button').forEach(b=>{
+    const k=b.dataset.sk, on=sort.key===k;
+    b.classList.toggle('on',on);
+    b.querySelector('.ar').textContent=on?(sort.dir===1?'▲':'▼'):'▲';
+  });
+}
+document.querySelectorAll('#sortbar button').forEach(b=>{b.onclick=()=>setSort(b.dataset.sk);});
 
 /* 双击打开 / 预览 */
 const IMG_RE=/\.(png|jpe?g|gif|webp|bmp|svg|avif)$/i;
