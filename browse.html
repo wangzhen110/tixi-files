@@ -115,6 +115,17 @@ button,input{font:inherit;color:inherit}
   .viewer-bd{padding:10px}
   .viewer-bd embed{height:62vh}
 }
+
+/* 空闲返回提示 */
+.idle-tip{display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;
+  align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:5px;
+  box-shadow:0 8px 28px rgba(15,28,44,.14);padding:11px 12px 11px 16px;font-size:13px;color:var(--ink);max-width:calc(100vw - 28px)}
+.idle-tip.show{display:flex}
+.idle-tip .ic{width:17px;height:17px;color:var(--brand);flex-shrink:0}
+.idle-tip b{color:var(--brand);font-variant-numeric:tabular-nums}
+.idle-tip .stay{height:30px;padding:0 12px;border:1px solid var(--brand);border-radius:4px;background:var(--brand);color:#fff;font-size:13px;white-space:nowrap}
+.idle-tip .stay:hover{background:var(--brand-dark)}
+@media(max-width:720px){.idle-tip{bottom:16px;font-size:12px;padding:9px 10px 9px 12px;gap:8px}}
 </style>
 </head>
 <body>
@@ -129,6 +140,12 @@ button,input{font:inherit;color:inherit}
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   <symbol id="i-setting" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.5M12 19v2.5M4.3 4.3l1.8 1.8M17.9 17.9l1.8 1.8M2.5 12H5M19 12h2.5M4.3 19.7l1.8-1.8M17.9 6.1l1.8-1.8"/></symbol>
 </svg>
+
+<div class="idle-tip" id="idleTip">
+  <svg class="ic"><use href="#i-eye"></use></svg>
+  <span>长时间未操作，<b id="idleSec">10</b> 秒后返回首页</span>
+  <button class="stay" id="idleStay">继续浏览</button>
+</div>
 
 <header class="topbar">
   <button class="menu-toggle" id="menuBtn" aria-label="打开目录"><svg class="ic"><use href="#i-menu"></use></svg></button>
@@ -284,6 +301,43 @@ async function renderTree(){
   if(active&&active!==root){let p=active.parentElement;while(p&&p.classList&&p.classList.contains('tree-children')){p.classList.remove('hidden');const prev=p.previousElementSibling;if(prev)prev.querySelector('.ar')?.classList.add('open');p=p.parentElement;}}
 }
 load();
+
+/* 空闲 60 秒自动返回首页，最后 10 秒提示 */
+(function(){
+  const IDLE=60000,TIP=10000;
+  const tip=document.getElementById('idleTip'),sec=document.getElementById('idleSec'),stay=document.getElementById('idleStay');
+  let jumpTimer=null,tipTimer=null,tickTimer=null;
+  function clear(){
+    clearTimeout(jumpTimer);clearTimeout(tipTimer);clearInterval(tickTimer);
+    jumpTimer=tipTimer=tickTimer=null;
+    tip.classList.remove('show');
+  }
+  function arm(){
+    clear();
+    jumpTimer=setTimeout(()=>{location.href='./';},IDLE);
+    tipTimer=setTimeout(()=>{
+      let n=TIP/1000;
+      sec.textContent=n;
+      tip.classList.add('show');
+      tickTimer=setInterval(()=>{
+        n--;
+        if(n<=0){clearInterval(tickTimer);tickTimer=null;return;}
+        sec.textContent=n;
+      },1000);
+    },IDLE-TIP);
+  }
+  let last=0;
+  const active=e=>{
+    if(e&&tip.contains(e.target))return;  // 提示条自身的操作不算用户活动
+    const n=Date.now();if(n-last<800)return;last=n;arm();
+  };
+  ['pointerdown','pointermove','keydown','wheel','touchstart','scroll'].forEach(ev=>{
+    window.addEventListener(ev,active,{passive:true});
+  });
+  stay.addEventListener('click',e=>{e.stopPropagation();arm();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else arm();});
+  arm();
+})();
 </script>
 </body>
 </html>
