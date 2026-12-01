@@ -58,17 +58,30 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn-ghost:hover{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.05)}
 .btn .ic{width:17px;height:17px}
 
-/* Hero 图形 */
-.visual{position:relative;height:340px;display:flex;align-items:center;justify-content:center}
-.visual svg{width:100%;max-width:470px;height:auto;overflow:visible}
-.ring{fill:none;stroke:rgba(255,255,255,.10);stroke-width:1}
-.ring.dash{stroke:rgba(22,184,152,.28);stroke-dasharray:3 7}
-.spin{transform-origin:210px 170px;animation:spin 44s linear infinite}
-.spin-r{transform-origin:210px 170px;animation:spin 30s linear infinite reverse}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes spin-r{to{transform:rotate(-360deg)}}
-.vlabel{fill:#8DA7BC;font-size:10px;letter-spacing:1.2px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.vnum{fill:var(--green);font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600}
+/* 产品预览窗口 */
+.visual{position:relative;display:flex;align-items:center;justify-content:center;perspective:1200px}
+.pwin{width:100%;max-width:520px;background:#fff;border:1px solid #B9CCDB;border-radius:6px;box-shadow:0 28px 60px rgba(0,0,0,.38),0 0 0 1px rgba(22,184,152,.14);overflow:hidden;color:var(--ink);transform:rotateY(-6deg) rotateX(2deg);transform-style:preserve-3d}
+.pw-bar{height:38px;background:#EEF2F6;border-bottom:1px solid #D6DEE7;display:flex;align-items:center;gap:6px;padding:0 13px}
+.pw-dots{display:flex;gap:5px}
+.pw-dots i{width:8px;height:8px;border-radius:50%;background:#C4CFDA;display:block}
+.pw-dots i:first-child{background:#16B898}
+.pw-url{flex:1;height:23px;margin-left:12px;background:#fff;border:1px solid #D6DEE7;border-radius:3px;display:flex;align-items:center;padding:0 9px;font-size:11px;color:#8494A5;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pw-body{display:flex;height:262px}
+.pw-side{width:150px;flex-shrink:0;border-right:1px solid #E6ECF1;background:#F8FAFC;padding:12px 9px}
+.pw-cap{font-size:10px;color:#94A3B8;letter-spacing:1px;font-weight:600;padding:0 7px 9px}
+.pw-t{display:flex;align-items:center;gap:6px;padding:6px 7px;font-size:12px;color:#475569;border-radius:3px;white-space:nowrap;overflow:hidden}
+.pw-t.on{background:#E8F0F7;color:var(--steel);font-weight:600}
+.pw-t .ic{width:14px;height:14px;color:var(--steel);flex-shrink:0}
+.pw-t.sub{padding-left:20px;color:#64748B}
+.pw-t .dot{width:5px;height:5px;border-radius:50%;background:#16B898;flex-shrink:0}
+.pw-main{flex:1;min-width:0;padding:12px 14px}
+.pw-row{display:flex;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid #EEF2F5;font-size:12px}
+.pw-row:last-child{border-bottom:0}
+.pw-row .ic{width:15px;height:15px;color:var(--steel);flex-shrink:0}
+.pw-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#334155}
+.pw-row .sz{color:#94A3B8;font-size:10px;font-variant-numeric:tabular-nums;flex-shrink:0}
+.pw-row .tag{font-size:10px;color:var(--green-dim);background:#EAF8F4;border:1px solid #D3F0E8;border-radius:2px;padding:1px 5px;flex-shrink:0}
+.pw-loading{padding:30px 0;text-align:center;color:#94A3B8;font-size:12px}
 
 /* 数据条 */
 .stats{background:#102941;border-bottom:1px solid rgba(255,255,255,.06)}
@@ -125,8 +138,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 @media(max-width:900px){
   .hero-in{grid-template-columns:1fr;gap:20px}
-  .visual{height:250px;order:2}
-  .visual svg{max-width:340px}
+  .visual{order:2;margin-top:8px}
+  .pwin{transform:none;max-width:100%}
+  .pw-body{height:230px}
   .cards{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:720px){
@@ -145,8 +159,13 @@ button{font:inherit;color:inherit;cursor:pointer}
   .cta{gap:10px}
   .btn{height:46px;padding:0 17px;font-size:14px}
   .cta .btn{flex:1 1 100%}
-  .visual{height:210px;margin-top:6px}
-  .visual svg{max-width:290px}
+  .visual{margin-top:10px}
+  .pw-side{width:104px;padding:9px 6px}
+  .pw-body{height:200px}
+  .pw-main{padding:9px 10px}
+  .pw-url{font-size:9px;margin-left:6px}
+  .pw-row{padding:9px 0}
+  .pw-row .nm{font-size:11px}
   .stats-in{grid-template-columns:repeat(2,1fr);padding:0 14px}
   .stat{padding:19px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
   .stat:nth-child(2n){border-right:0}
@@ -163,16 +182,14 @@ button{font:inherit;color:inherit;cursor:pointer}
   .footer-in{gap:10px}
   .footer .sp{flex-basis:100%;height:0}
 }
-@media(prefers-reduced-motion:reduce){
-  .spin,.spin-r{animation:none}
-  html{scroll-behavior:auto}
-}
 </style>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></symbol>
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 8.7-8 11-4.6-2.3-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></symbol>
 <symbol id="i-mobile" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></symbol>
@@ -211,35 +228,23 @@ button{font:inherit;color:inherit;cursor:pointer}
         <a class="btn btn-ghost" href="admin/">管理后台<svg class="ic"><use href="#i-external"></use></svg></a>
       </div>
     </div>
-    <div class="visual" aria-hidden="true">
-      <svg viewBox="0 0 420 340">
-        <circle class="ring" cx="210" cy="170" r="148"/>
-        <circle class="ring dash" cx="210" cy="170" r="112"/>
-        <circle class="ring" cx="210" cy="170" r="74"/>
-        <circle class="ring dash" cx="210" cy="170" r="38"/>
-        <g class="spin">
-          <circle cx="210" cy="22" r="3.5" fill="#16B898"/>
-          <circle cx="358" cy="170" r="3" fill="#16B898" opacity=".75"/>
-          <circle cx="210" cy="318" r="3" fill="#16B898" opacity=".75"/>
-          <circle cx="62" cy="170" r="3.5" fill="#16B898"/>
-          <path d="M210 22 L358 170 L210 318 L62 170 Z" fill="none" stroke="rgba(22,184,152,.16)" stroke-width="1"/>
-        </g>
-        <g class="spin-r">
-          <circle cx="310" cy="70" r="2.5" fill="#7FD8CB"/>
-          <circle cx="310" cy="270" r="2.5" fill="#7FD8CB"/>
-          <circle cx="110" cy="270" r="2.5" fill="#7FD8CB"/>
-          <circle cx="110" cy="70" r="2.5" fill="#7FD8CB"/>
-        </g>
-        <circle cx="210" cy="170" r="5" fill="#16B898"/>
-        <circle cx="210" cy="170" r="12" fill="none" stroke="#16B898" stroke-width="1" opacity=".45"/>
-        <text class="vnum" x="228" y="54">SM-102001</text>
-        <text class="vlabel" x="228" y="70">文件编码</text>
-        <text class="vnum" x="26" y="100">A 版</text>
-        <text class="vlabel" x="26" y="116">版本受控</text>
-        <text class="vnum" x="278" y="284">7 × 24</text>
-        <text class="vlabel" x="278" y="300">随时调阅</text>
-        <path d="M210 170 L228 60 M210 170 L40 96 M210 170 L290 278" stroke="rgba(22,184,152,.18)" stroke-width="1" fill="none"/>
-      </svg>
+    <div class="visual">
+      <div class="pwin">
+        <div class="pw-bar">
+          <span class="pw-dots"><i></i><i></i><i></i></span>
+          <span class="pw-url">wangzhen110.github.io/tixi-files/browse.html</span>
+        </div>
+        <div class="pw-body">
+          <div class="pw-side">
+            <div class="pw-cap">归档目录</div>
+            <div id="pwTree"><div class="pw-loading">读取中…</div></div>
+          </div>
+          <div class="pw-main">
+            <div class="pw-cap">全部文件</div>
+            <div id="pwList"><div class="pw-loading">读取中…</div></div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -310,49 +315,64 @@ function count(n,el,suffix){
   requestAnimationFrame(step);
 }
 
-async function loadStats(){
+async function loadAll(){
+  const treeBox=$('pwTree'),listBox=$('pwList'),dirBox=$('dirs');
   try{
     let files=0,dirs=0,depth=0;
+    const roots=[],rootFiles=[];
     async function walk(url,level){
       const r=await fetch(url,{headers:{'Accept':'application/vnd.github+json'}});
-      if(!r.ok)return;
+      if(!r.ok)return [];
       const items=await r.json();
       for(const it of items){
-        if(it.type==='file')files++;
-        else if(it.type==='dir'){
+        if(it.type==='file'){
+          files++;
+          if(level===0)rootFiles.push(it);
+        }else if(it.type==='dir'){
           dirs++;
           depth=Math.max(depth,level+1);
+          if(level===0){
+            let n=0;
+            try{const sub=await fetch(it.url,{headers:{'Accept':'application/vnd.github+json'}});if(sub.ok)n=(await sub.json()).length;}catch(e){}
+            roots.push({...it,count:n});
+          }
           await walk(it.url,level+1);
         }
       }
+      return items;
     }
     await walk(REPO+'files',0);
     count(files,$('sFiles'));
     count(dirs,$('sDirs'));
     count(depth,$('sDepth'),'级');
-  }catch(e){
-    $('sFiles').textContent='—';
-    $('sDirs').textContent='—';
-    $('sDepth').textContent='—';
-  }
-}
 
-async function loadDirs(){
-  const box=$('dirs');
-  try{
-    const r=await fetch(REPO+'files',{headers:{'Accept':'application/vnd.github+json'}});
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const items=(await r.json()).filter(x=>x.type==='dir');
-    if(!items.length){box.innerHTML='<div class="dir-empty">归档目录为空，登录管理后台即可新建。</div>';return;}
-    let h='';
-    for(const d of items){
-      let n=0;
-      try{const sub=await fetch(d.url,{headers:{'Accept':'application/vnd.github+json'}});if(sub.ok)n=(await sub.json()).length;}catch(e){}
-      h+='<a class="dir-row" href="browse.html?path='+encodeURIComponent(d.path)+'">'+ico('i-folder')+'<span class="nm">'+esc(d.name)+'</span><span class="cnt">'+n+' 项</span><span class="go">'+ico('i-arrow')+'</span></a>';
+    // 预览窗口：左侧目录树
+    let th='<div class="pw-t on">'+ico('i-folder')+'全部文件</div>';
+    roots.forEach(d=>th+='<div class="pw-t sub"><span class="dot"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(d.name)+'</span></div>');
+    treeBox.innerHTML=th;
+
+    // 预览窗口：右侧文件列表
+    let lh='';
+    const shown=rootFiles.slice(0,4);
+    shown.forEach(f=>{
+      const img=/\.(png|jpe?g|gif|webp|bmp)$/i.test(f.name);
+      const sz=f.size<1048576?Math.max(1,Math.round(f.size/1024))+' KB':(f.size/1048576).toFixed(1)+' MB';
+      lh+='<div class="pw-row">'+ico(img?'i-img':'i-file')+'<span class="nm">'+esc(f.name)+'</span><span class="sz">'+sz+'</span><span class="tag">预览</span></div>';
+    });
+    if(!shown.length&&roots.length){
+      roots.slice(0,3).forEach(d=>lh+='<div class="pw-row">'+ico('i-folder')+'<span class="nm">'+esc(d.name)+'</span><span class="tag">'+d.count+' 项</span></div>');
     }
-    box.innerHTML=h;
+    if(!lh)lh='<div class="pw-loading">暂无文件</div>';
+    listBox.innerHTML=lh;
+
+    // 目录区
+    if(!roots.length){dirBox.innerHTML='<div class="dir-empty">归档目录为空，登录管理后台即可新建。</div>';return;}
+    dirBox.innerHTML=roots.map(d=>'<a class="dir-row" href="browse.html?path='+encodeURIComponent(d.path)+'">'+ico('i-folder')+'<span class="nm">'+esc(d.name)+'</span><span class="cnt">'+d.count+' 项</span><span class="go">'+ico('i-arrow')+'</span></a>').join('');
   }catch(e){
-    box.innerHTML='<div class="dir-empty">目录读取失败，请直接进入文件库查看。</div>';
+    $('sFiles').textContent='—';$('sDirs').textContent='—';$('sDepth').textContent='—';
+    treeBox.innerHTML='<div class="pw-loading">读取失败</div>';
+    listBox.innerHTML='<div class="pw-loading">读取失败</div>';
+    dirBox.innerHTML='<div class="dir-empty">目录读取失败，请直接进入文件库查看。</div>';
   }
 }
 
@@ -361,8 +381,7 @@ btn.onclick=()=>{const on=nav.classList.toggle('open');mask.classList.toggle('sh
 mask.onclick=()=>{nav.classList.remove('open');mask.classList.remove('show');};
 nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');mask.classList.remove('show');});
 
-loadStats();
-loadDirs();
+loadAll();
 </script>
 </body>
 </html>
