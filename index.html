@@ -3,286 +3,366 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>体系文件存档</title>
+<title>森茂科技 · 体系文件管理平台</title>
+<meta name="description" content="森茂科技体系文件数字化管理平台，质量认证文件集中归档、在线预览、随时调阅。">
+<link rel="icon" href="assets/logo.png" type="image/png">
 <style>
 :root{
-  --brand:#1F4E79; --brand-dark:#173B5C; --brand-soft:#EDF2F7;
-  --bg:#F5F7F9; --surface:#FFFFFF; --ink:#1B2733; --muted:#64748B;
-  --line:#DCE3EA; --line-soft:#EDF1F5; --danger:#B42318; --success:#1E7A4C;
+  --navy:#0C1F33; --navy2:#132E47; --green:#16B898; --green-dim:#0E8C76;
+  --steel:#1F4E79; --ink:#1B2733; --muted:#64748B; --line:#DCE3EA; --bg:#F5F7F9;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-button,input{font:inherit;color:inherit}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
 .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:middle}
 
 /* 顶栏 */
-.topbar{height:56px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;gap:12px;position:sticky;top:0;z-index:40}
-.mark{width:28px;height:28px;border-radius:5px;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-.mark .ic{width:17px;height:17px;stroke-width:1.9}
-.brand{font-size:16px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
-.subtitle{font-size:13px;color:var(--muted);white-space:nowrap}
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 32px;gap:14px;position:sticky;top:0;z-index:50}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:76px;height:auto;display:block}
+.brand-div{width:1px;height:26px;background:var(--line);margin:0 4px}
+.brand-name{font-size:17px;font-weight:600;letter-spacing:.3px;white-space:nowrap}
+.brand-sub{font-size:12px;color:var(--muted);border-left:1px solid var(--line);padding-left:12px;margin-left:4px;white-space:nowrap}
 .spacer{flex:1}
-.menu-toggle{display:none;width:36px;height:36px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:4px;background:var(--surface);cursor:pointer}
-.top-link{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);font-size:13px;text-decoration:none;white-space:nowrap}
-.top-link:hover{border-color:var(--brand);color:var(--brand)}
-.top-link .ic{width:16px;height:16px}
+.nav{display:flex;align-items:center;gap:4px}
+.nav a{height:34px;padding:0 13px;display:inline-flex;align-items:center;font-size:14px;color:#475569;border-radius:4px;transition:.15s}
+.nav a:hover{background:var(--bg);color:var(--steel)}
+.nav a.on{color:var(--steel);font-weight:600}
+.nav a.act{background:var(--steel);color:#fff;padding:0 15px}
+.nav a.act:hover{background:#173B5C;color:#fff}
+.menu-btn{display:none;width:38px;height:38px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:4px;background:#fff}
+.nav-mask{display:none;position:fixed;inset:64px 0 0;background:rgba(12,31,51,.4);z-index:49}
+.nav.open{display:flex;position:fixed;top:64px;left:0;right:0;flex-direction:column;align-items:stretch;background:#fff;border-bottom:1px solid var(--line);padding:8px 14px 14px;gap:2px;box-shadow:0 8px 24px rgba(12,31,51,.08)}
+.nav.open a{height:44px;padding:0 12px}
+.nav.open a.act{background:var(--steel);color:#fff}
+.nav-mask.show{display:block}
 
-/* 工作区 */
-.workspace{display:flex;min-height:calc(100vh - 56px)}
-.sidebar{width:240px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--line);padding:18px 0}
-.sidebar-hd{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.5px;padding:0 16px 10px}
-.tree-item{display:flex;align-items:center;gap:7px;margin:1px 8px;padding:7px 10px;border-radius:4px;cursor:pointer;user-select:none;font-size:14px;color:var(--ink)}
-.tree-item:hover{background:var(--bg)}
-.tree-item.active{background:var(--brand-soft);color:var(--brand);font-weight:600}
-.tree-item .tw{width:14px;display:inline-flex;justify-content:center;flex-shrink:0}
-.tree-item .tw .ic{width:12px;height:12px;transition:transform .16s}
-.tree-item .tw .ic.open{transform:rotate(90deg)}
-.tree-item .fld{color:var(--muted)}
-.tree-item.active .fld{color:var(--brand)}
-.tree-item .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tree-children{margin-left:17px;border-left:1px solid var(--line);padding-left:3px}
-.tree-children.hidden{display:none}
+/* Hero */
+.hero{position:relative;background:var(--navy);color:#fff;overflow:hidden;padding:76px 32px 84px}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:36px 36px;mask-image:linear-gradient(to bottom,#000 0%,#000 55%,transparent 100%)}
+.hero::after{content:"";position:absolute;right:-160px;top:-180px;width:620px;height:620px;background:radial-gradient(circle,rgba(22,184,152,.20),transparent 62%);pointer-events:none}
+.hero-in{position:relative;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.hero-logo{width:180px;height:auto;display:block;margin-bottom:30px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:2.4px;color:var(--green);font-weight:600;margin-bottom:18px}
+.eyebrow::before{content:"";width:26px;height:1px;background:var(--green)}
+.hero h1{font-size:44px;line-height:1.28;font-weight:700;letter-spacing:-1px;margin:0 0 18px}
+.hero h1 em{font-style:normal;color:var(--green)}
+.hero p.lead{font-size:16px;line-height:1.85;color:#A9BDD0;max-width:520px;margin:0 0 34px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:46px;padding:0 21px;border-radius:4px;font-size:15px;font-weight:600;transition:.15s;border:1px solid transparent;white-space:nowrap}
+.btn-main{background:var(--green);color:#06251E}
+.btn-main:hover{background:#2DD1AF}
+.btn-ghost{background:transparent;color:#D6E4F0;border-color:rgba(255,255,255,.22)}
+.btn-ghost:hover{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.05)}
+.btn .ic{width:17px;height:17px}
 
-.main{flex:1;min-width:0;padding:22px 26px;max-width:1280px}
-.crumb{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--muted);margin-bottom:18px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
-.crumb::-webkit-scrollbar{display:none}
-.crumb a{color:var(--brand);cursor:pointer;text-decoration:none;flex-shrink:0}
-.crumb a:hover{text-decoration:underline}
-.crumb .sep{color:#A8B4C0;display:inline-flex}
-.crumb .sep .ic{width:12px;height:12px}
-.page-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
-.page-head h1{font-size:20px;font-weight:600;margin:0}
-.page-head .count{font-size:13px;color:var(--muted)}
+/* Hero 图形 */
+.visual{position:relative;height:340px;display:flex;align-items:center;justify-content:center}
+.visual svg{width:100%;max-width:470px;height:auto;overflow:visible}
+.ring{fill:none;stroke:rgba(255,255,255,.10);stroke-width:1}
+.ring.dash{stroke:rgba(22,184,152,.28);stroke-dasharray:3 7}
+.spin{transform-origin:210px 170px;animation:spin 44s linear infinite}
+.spin-r{transform-origin:210px 170px;animation:spin 30s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spin-r{to{transform:rotate(-360deg)}}
+.vlabel{fill:#8DA7BC;font-size:10px;letter-spacing:1.2px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.vnum{fill:var(--green);font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600}
 
-/* 文件表 */
-.panel{border:1px solid var(--line);border-radius:5px;background:var(--surface);overflow:hidden}
-.thead{display:flex;padding:9px 16px;background:#F8FAFC;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);font-weight:600}
-.thead .c1{flex:1}.thead .c2{width:96px;text-align:right}.thead .c3{width:160px;text-align:right}
-.row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line-soft)}
-.row:last-child{border-bottom:none}
-.row:hover{background:#F8FAFC}
-.row.folder{cursor:pointer}
-.nm{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
-.nm .ic{color:var(--brand)}
-.nm .tx{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sz{width:96px;text-align:right;color:var(--muted);font-size:13px;flex-shrink:0}
-.op{width:160px;display:flex;gap:7px;justify-content:flex-end;flex-shrink:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 11px;font-size:13px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap}
-.btn:hover{border-color:var(--brand);color:var(--brand)}
-.btn .ic{width:15px;height:15px}
-.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
-.btn.primary:hover{background:var(--brand-dark);border-color:var(--brand-dark)}
+/* 数据条 */
+.stats{background:#102941;border-bottom:1px solid rgba(255,255,255,.06)}
+.stats-in{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);padding:0 32px}
+.stat{padding:26px 20px;border-right:1px solid rgba(255,255,255,.08)}
+.stat:last-child{border-right:0}
+.stat .n{font-size:30px;font-weight:700;color:#fff;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.stat .n small{font-size:14px;color:var(--green);font-weight:600;margin-left:3px}
+.stat .t{font-size:13px;color:#8DA7BC;margin-top:8px}
 
-.empty{padding:56px 20px;text-align:center;color:var(--muted)}
-.empty .ic{width:34px;height:34px;color:#B8C4D0;stroke-width:1.2;margin-bottom:12px}
-.empty p{margin:0 0 4px;font-size:15px;color:var(--ink)}
-.empty span{font-size:13px}
-.err{background:#FDF2F0;border:1px solid #E9B7B2;color:var(--danger);padding:11px 14px;border-radius:4px;margin-bottom:14px;font-size:14px}
-.loading{padding:40px 20px;text-align:center;color:var(--muted);font-size:14px}
+/* 通用区块 */
+.sec{max-width:1200px;margin:0 auto;padding:72px 32px}
+.sec-hd{margin-bottom:34px}
+.sec-hd .k{font-size:12px;letter-spacing:2px;color:var(--green);font-weight:700;margin-bottom:10px}
+.sec-hd h2{font-size:28px;font-weight:700;margin:0 0 8px;letter-spacing:-.4px}
+.sec-hd p{font-size:14px;color:var(--muted);margin:0}
 
-/* 预览 */
-.viewer{margin-top:16px;border:1px solid var(--line);border-radius:5px;background:var(--surface);overflow:hidden}
-.viewer-hd{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line)}
-.viewer-hd .t{flex:1;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;min-width:0}
-.viewer-hd .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.viewer-bd{padding:16px}
-.viewer-bd img{max-width:100%;height:auto;display:block;margin:0 auto;border:1px solid var(--line-soft)}
-.viewer-bd embed{width:100%;height:70vh;border:1px solid var(--line-soft);display:block}
-.viewer-tip{color:var(--muted);font-size:14px;margin:0}
+/* 能力卡 */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:5px;padding:26px 22px 24px;position:relative;overflow:hidden;transition:.18s}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform .22s}
+.card:hover{border-color:#B9CCDB;transform:translateY(-2px)}
+.card:hover::before{transform:scaleX(1)}
+.card .ci{width:40px;height:40px;border:1px solid #CDE9E2;background:#F0FAF7;border-radius:5px;display:flex;align-items:center;justify-content:center;color:var(--green-dim);margin-bottom:18px}
+.card .ci .ic{width:21px;height:21px}
+.card h3{font-size:16px;font-weight:600;margin:0 0 9px}
+.card p{font-size:13px;color:var(--muted);line-height:1.75;margin:0}
 
-.mask{display:none;position:fixed;inset:56px 0 0;background:rgba(15,28,44,.42);z-index:49}
+/* 目录预览 */
+.dirs{background:#fff;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.dir-row{display:flex;align-items:center;gap:13px;padding:15px 20px;border-bottom:1px solid var(--line-soft);font-size:15px}
+.dir-row:last-child{border-bottom:0}
+.dir-row:hover{background:#F8FAFC}
+.dir-row .ic{color:var(--steel)}
+.dir-row .nm{flex:1;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dir-row .cnt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dir-row .go{display:inline-flex;color:var(--muted)}
+.dir-row .go .ic{width:16px;height:16px}
+.dir-empty{padding:34px 20px;text-align:center;color:var(--muted);font-size:14px}
 
+/* 底部引导 */
+.band{background:var(--navy2);color:#fff;padding:44px 32px;text-align:center}
+.band h2{font-size:24px;font-weight:600;margin:0 0 10px}
+.band p{color:#96B0C6;font-size:14px;margin:0 0 24px}
+.band .btn-main{margin:0 auto}
+
+/* 页脚 */
+.footer{background:#091A2B;color:#7C94AA;padding:26px 32px;font-size:13px}
+.footer-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.footer img{width:54px;opacity:.85}
+.footer .sp{flex:1}
+.footer a{color:#A9BDD0}
+.footer a:hover{color:var(--green)}
+
+@media(max-width:900px){
+  .hero-in{grid-template-columns:1fr;gap:20px}
+  .visual{height:250px;order:2}
+  .visual svg{max-width:340px}
+  .cards{grid-template-columns:repeat(2,1fr)}
+}
 @media(max-width:720px){
-  .topbar{padding:0 14px;gap:10px}
-  .menu-toggle{display:inline-flex}
-  .subtitle{display:none}
-  .brand{font-size:15px}
-  .top-link{height:34px;padding:0 9px;font-size:13px}
-  .top-link .lb{display:none}
-  .sidebar{position:fixed;left:0;top:56px;bottom:0;width:270px;z-index:50;transform:translateX(-100%);transition:transform .2s ease;padding-top:14px}
-  .sidebar.open{transform:translateX(0)}
-  .mask.show{display:block}
-  .main{padding:16px 14px}
-  .crumb{margin-bottom:12px}
-  .page-head h1{font-size:18px}
-  .thead{display:none}
-  .row{flex-wrap:wrap;padding:12px 14px;gap:8px}
-  .nm{flex:1 1 100%;font-size:15px}
-  .sz{width:auto;text-align:left;margin-left:28px;font-size:12px}
-  .op{width:auto;margin-left:auto;gap:6px}
-  .btn{height:34px;padding:0 10px}
-  .viewer-bd{padding:10px}
-  .viewer-bd embed{height:62vh}
+  .topbar{padding:0 14px;height:60px}
+  .brand img{width:64px}
+  .brand-name{font-size:15px}
+  .brand-sub,.brand-div{display:none}
+  .menu-btn{display:inline-flex}
+  .nav{display:none}
+  .nav-mask{inset:60px 0 0}
+  .nav.open{top:60px}
+  .hero{padding:48px 18px 56px}
+  .hero-logo{width:148px;margin-bottom:24px}
+  .hero h1{font-size:29px;letter-spacing:-.5px}
+  .hero p.lead{font-size:14px;line-height:1.8;margin-bottom:26px}
+  .cta{gap:10px}
+  .btn{height:46px;padding:0 17px;font-size:14px}
+  .cta .btn{flex:1 1 100%}
+  .visual{height:210px;margin-top:6px}
+  .visual svg{max-width:290px}
+  .stats-in{grid-template-columns:repeat(2,1fr);padding:0 14px}
+  .stat{padding:19px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .stat:nth-child(2n){border-right:0}
+  .stat:nth-last-child(-n+2){border-bottom:0}
+  .stat .n{font-size:25px}
+  .sec{padding:48px 18px}
+  .sec-hd h2{font-size:23px}
+  .cards{grid-template-columns:1fr;gap:12px}
+  .card{padding:20px 18px}
+  .card .ci{margin-bottom:14px}
+  .dir-row{padding:14px 16px}
+  .band{padding:38px 18px}
+  .footer{padding:22px 18px}
+  .footer-in{gap:10px}
+  .footer .sp{flex-basis:100%;height:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .spin,.spin-r{animation:none}
+  html{scroll-behavior:auto}
 }
 </style>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
-  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9.2l1.8 2h8.5A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-11Z"/></symbol>
-  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6V3Z"/><path d="M14 3v5h5"/></symbol>
-  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="1"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="m3.5 17 5-5 3.5 3.5 3-3 5.5 5.5"/></symbol>
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7"/><path d="M5.5 9.5V20h13V9.5"/></symbol>
-  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
-  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
-  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></symbol>
-  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-  <symbol id="i-setting" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.5M12 19v2.5M4.3 4.3l1.8 1.8M17.9 17.9l1.8 1.8M2.5 12H5M19 12h2.5M4.3 19.7l1.8-1.8M17.9 6.1l1.8-1.8"/></symbol>
-</svg>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 8.7-8 11-4.6-2.3-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-mobile" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+</defs></svg>
 
 <header class="topbar">
-  <button class="menu-toggle" id="menuBtn" aria-label="打开目录"><svg class="ic"><use href="#i-menu"></use></svg></button>
-  <span class="mark"><svg class="ic"><use href="#i-folder"></use></svg></span>
-  <span class="brand">体系文件</span>
-  <span class="subtitle">内部资料存档</span>
-  <span class="spacer"></span>
-  <a class="top-link" href="admin/"><svg class="ic"><use href="#i-setting"></use></svg><span class="lb">管理后台</span></a>
+  <a href="./" class="brand" aria-label="森茂科技首页">
+    <img src="assets/logo.png" alt="森茂科技">
+    <span class="brand-name">森茂科技</span>
+    <span class="brand-div"></span>
+    <span class="brand-sub">体系文件管理平台</span>
+  </a>
+  <div class="spacer"></div>
+  <nav class="nav" id="nav">
+    <a href="./" class="on">首页</a>
+    <a href="browse.html">文件库</a>
+    <a href="admin/" class="act">管理后台</a>
+  </nav>
+  <button class="menu-btn" id="menuBtn" aria-label="打开菜单"><svg class="ic"><use href="#i-menu"></use></svg></button>
 </header>
-<div class="mask" id="mask"></div>
+<div class="nav-mask" id="navMask"></div>
 
-<div class="workspace">
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-hd">文件夹</div>
-    <div id="tree"></div>
-  </aside>
-  <main class="main">
-    <div id="err"></div>
-    <nav class="crumb" id="crumb"></nav>
-    <div class="page-head"><h1 id="title">全部文件</h1><span class="count" id="count"></span></div>
-    <div class="panel" id="list"></div>
-    <div id="viewer"></div>
-  </main>
-</div>
+<section class="hero">
+  <div class="hero-in">
+    <div>
+      <img class="hero-logo" src="assets/logo-dark.png" alt="森茂科技">
+      <div class="eyebrow">QUALITY DOCUMENT SYSTEM</div>
+      <h1>让每一份体系文件<br><em>有据可查，随处可调</em></h1>
+      <p class="lead">森茂科技体系文件数字化管理平台。集中归档质量认证文件，按目录逐级检索，手机、电脑均可在线预览与下载——文件在哪里，答案就在哪里。</p>
+      <div class="cta">
+        <a class="btn btn-main" href="browse.html"><svg class="ic"><use href="#i-folder"></use></svg>进入文件库<svg class="ic"><use href="#i-arrow"></use></svg></a>
+        <a class="btn btn-ghost" href="admin/">管理后台<svg class="ic"><use href="#i-external"></use></svg></a>
+      </div>
+    </div>
+    <div class="visual" aria-hidden="true">
+      <svg viewBox="0 0 420 340">
+        <circle class="ring" cx="210" cy="170" r="148"/>
+        <circle class="ring dash" cx="210" cy="170" r="112"/>
+        <circle class="ring" cx="210" cy="170" r="74"/>
+        <circle class="ring dash" cx="210" cy="170" r="38"/>
+        <g class="spin">
+          <circle cx="210" cy="22" r="3.5" fill="#16B898"/>
+          <circle cx="358" cy="170" r="3" fill="#16B898" opacity=".75"/>
+          <circle cx="210" cy="318" r="3" fill="#16B898" opacity=".75"/>
+          <circle cx="62" cy="170" r="3.5" fill="#16B898"/>
+          <path d="M210 22 L358 170 L210 318 L62 170 Z" fill="none" stroke="rgba(22,184,152,.16)" stroke-width="1"/>
+        </g>
+        <g class="spin-r">
+          <circle cx="310" cy="70" r="2.5" fill="#7FD8CB"/>
+          <circle cx="310" cy="270" r="2.5" fill="#7FD8CB"/>
+          <circle cx="110" cy="270" r="2.5" fill="#7FD8CB"/>
+          <circle cx="110" cy="70" r="2.5" fill="#7FD8CB"/>
+        </g>
+        <circle cx="210" cy="170" r="5" fill="#16B898"/>
+        <circle cx="210" cy="170" r="12" fill="none" stroke="#16B898" stroke-width="1" opacity=".45"/>
+        <text class="vnum" x="228" y="54">SM-102001</text>
+        <text class="vlabel" x="228" y="70">文件编码</text>
+        <text class="vnum" x="26" y="100">A 版</text>
+        <text class="vlabel" x="26" y="116">版本受控</text>
+        <text class="vnum" x="278" y="284">7 × 24</text>
+        <text class="vlabel" x="278" y="300">随时调阅</text>
+        <path d="M210 170 L228 60 M210 170 L40 96 M210 170 L290 278" stroke="rgba(22,184,152,.18)" stroke-width="1" fill="none"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stats-in">
+    <div class="stat"><div class="n" id="sFiles">—</div><div class="t">在线文件</div></div>
+    <div class="stat"><div class="n" id="sDirs">—</div><div class="t">归档目录</div></div>
+    <div class="stat"><div class="n" id="sDepth">—</div><div class="t">归档层级</div></div>
+    <div class="stat"><div class="n">7×24<small>h</small></div><div class="t">开放调阅</div></div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="sec-hd">
+    <div class="k">CORE CAPABILITIES</div>
+    <h2>为体系文件管理而设计</h2>
+    <p>不做通用网盘，只解决质量文件的归档、检索与调阅。</p>
+  </div>
+  <div class="cards">
+    <div class="card"><div class="ci"><svg class="ic"><use href="#i-folder"></use></svg></div><h3>目录逐级归档</h3><p>按体系文件编码与部门分类建立目录树，层级展开即可定位，不用记文件名。</p></div>
+    <div class="card"><div class="ci"><svg class="ic"><use href="#i-eye"></use></svg></div><h3>在线预览</h3><p>PDF 与图片直接在浏览器打开，手机上也能看，不必先下载到本地。</p></div>
+    <div class="card"><div class="ci"><svg class="ic"><use href="#i-shield"></use></svg></div><h3>受控访问</h3><p>公开只读浏览与授权编辑分离，文件改动留痕在版本库，可追溯。</p></div>
+    <div class="card"><div class="ci"><svg class="ic"><use href="#i-mobile"></use></svg></div><h3>移动优先</h3><p>车间、办公室、外出审核——手机端完整适配，扫码即可调阅文件。</p></div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0">
+  <div class="sec-hd">
+    <div class="k">DIRECTORY</div>
+    <h2>从目录开始找</h2>
+    <p>以下为当前归档的一级目录，点击进入文件库查看全部内容。</p>
+  </div>
+  <div class="dirs" id="dirs">
+    <div class="dir-empty">正在读取目录…</div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>需要找一份文件？</h2>
+  <p>文件库无需登录，打开即用。</p>
+  <a class="btn btn-main" href="browse.html"><svg class="ic"><use href="#i-folder"></use></svg>进入文件库<svg class="ic"><use href="#i-arrow"></use></svg></a>
+</section>
+
+<footer class="footer">
+  <div class="footer-in">
+    <img src="assets/logo-dark.png" alt="森茂科技">
+    <span>森茂科技 · 体系文件管理平台</span>
+    <span class="sp"></span>
+    <a href="browse.html">文件库</a>
+    <a href="admin/">管理后台</a>
+  </div>
+</footer>
 
 <script>
-const REPO='wangzhen110/tixi-files', ROOT='files', BRANCH='main';
-const API='https://api.github.com/repos/'+REPO+'/contents/';
-const RAW='https://raw.githubusercontent.com/'+REPO+'/'+BRANCH+'/';
-let path='';
+const REPO='https://api.github.com/repos/wangzhen110/tixi-files/contents/';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ico(id){return '<svg class="ic"><use href="#'+id+'"></use></svg>';}
 
-function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
-function ico(id,cls){return '<svg class="ic'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#'+id+'"></use></svg>';}
-function showErr(m){document.getElementById('err').innerHTML='<div class="err">'+esc(m)+'</div>';}
-function clearErr(){document.getElementById('err').innerHTML='';}
-
-const menuBtn=document.getElementById('menuBtn'), sidebar=document.getElementById('sidebar'), mask=document.getElementById('mask');
-function closeDrawer(){sidebar.classList.remove('open');mask.classList.remove('show');}
-menuBtn.onclick=()=>{sidebar.classList.toggle('open');mask.classList.toggle('show');};
-mask.onclick=closeDrawer;
-window.addEventListener('resize',()=>{if(window.innerWidth>720)closeDrawer();});
-
-async function apiGet(dir){
-  const r=await fetch(API+dir.split('/').map(encodeURIComponent).join('/')+'?ref='+BRANCH+'&_t='+Date.now(),
-    {headers:{'Accept':'application/vnd.github+json'},cache:'no-store'});
-  if(!r.ok) throw new Error('HTTP '+r.status);
-  return await r.json();
+function count(n,el,suffix){
+  const t0=performance.now(),dur=650;
+  function step(t){
+    const k=Math.min(1,(t-t0)/dur),v=Math.round(n*(1-Math.pow(1-k,3)));
+    el.textContent=v+(suffix||'');
+    if(k<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
 }
 
-function sortItems(a){return a.slice().sort((x,y)=>{if(x.type!==y.type)return x.type==='dir'?-1:1;return x.name.localeCompare(y.name,'zh-CN');});}
-
-function renderCrumb(){
-  const c=document.getElementById('crumb');
-  let h='<a data-path="">'+ico('i-home')+' 全部文件</a>';let acc='';
-  path.split('/').filter(Boolean).forEach(seg=>{
-    acc+=(acc?'/':'')+seg;
-    h+='<span class="sep">'+ico('i-right')+'</span><a data-path="'+esc(acc)+'">'+esc(seg)+'</a>';
-  });
-  c.innerHTML=h;
-  c.querySelectorAll('a').forEach(a=>a.onclick=()=>{path=a.dataset.path;document.getElementById('viewer').innerHTML='';closeDrawer();load();});
-  document.getElementById('title').textContent=path?path.split('/').pop():'全部文件';
-}
-
-function fileIconId(n){const x=n.toLowerCase();if(/\.(png|jpg|jpeg|gif|webp|bmp)$/.test(x))return 'i-img';return 'i-file';}
-function fmtSize(b){if(b<1024)return b+' B';if(b<1048576)return (b/1024).toFixed(1)+' KB';if(b<1073741824)return (b/1048576).toFixed(1)+' MB';return (b/1073741824).toFixed(1)+' GB';}
-
-async function load(){
-  clearErr();renderCrumb();
-  const dir=path?ROOT+'/'+path:ROOT;
-  const listEl=document.getElementById('list');
-  listEl.innerHTML='<div class="loading">正在加载…</div>';
+async function loadStats(){
   try{
-    let items;
-    try{items=await apiGet(dir);}catch(e){items=[];}
-    items=sortItems(items.filter(i=>i.name!=='.gitkeep'));
-    document.getElementById('count').textContent=items.length+' 项';
-    if(!items.length){
-      listEl.innerHTML='<div class="empty">'+ico('i-folder')+'<p>这个文件夹是空的</p><span>文件由管理员在后台上传后显示在这里</span></div>';
-      renderTree();return;
+    let files=0,dirs=0,depth=0;
+    async function walk(url,level){
+      const r=await fetch(url,{headers:{'Accept':'application/vnd.github+json'}});
+      if(!r.ok)return;
+      const items=await r.json();
+      for(const it of items){
+        if(it.type==='file')files++;
+        else if(it.type==='dir'){
+          dirs++;
+          depth=Math.max(depth,level+1);
+          await walk(it.url,level+1);
+        }
+      }
     }
-    let h='<div class="thead"><span class="c1">名称</span><span class="c2">大小</span><span class="c3">操作</span></div>';
-    items.forEach((it,idx)=>{
-      const isDir=it.type==='dir';
-      const raw=RAW+it.path.split('/').map(encodeURIComponent).join('/');
-      h+='<div class="row'+(isDir?' folder':'')+'" data-idx="'+idx+'">';
-      h+='<div class="nm">'+ico(isDir?'i-folder':fileIconId(it.name))+'<span class="tx">'+esc(it.name)+'</span></div>';
-      h+='<div class="sz">'+(isDir?'文件夹':fmtSize(it.size||0))+'</div>';
-      h+='<div class="op">';
-      if(isDir){h+='<button class="btn" data-open="'+idx+'">打开</button>';}
-      else{h+='<button class="btn" data-preview="'+idx+'">'+ico('i-eye')+'预览</button><a class="btn primary" href="'+raw+'" download="'+esc(it.name)+'">'+ico('i-download')+'下载</a>';}
-      h+='</div></div>';
-    });
-    listEl.innerHTML=h;
-    listEl.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>enterDir(items[+b.dataset.open].name));
-    listEl.querySelectorAll('[data-preview]').forEach(b=>b.onclick=()=>{
-      const it=items[+b.dataset.preview];const raw=RAW+it.path.split('/').map(encodeURIComponent).join('/');
-      openFile(it.name,raw);
-    });
-    listEl.querySelectorAll('.row.folder').forEach(r=>r.onclick=e=>{
-      if(e.target.closest('.op'))return;
-      enterDir(items[+r.dataset.idx].name);
-    });
-    renderTree();
-  }catch(e){listEl.innerHTML='';showErr('读取失败：'+e.message);}
+    await walk(REPO+'files',0);
+    count(files,$('sFiles'));
+    count(dirs,$('sDirs'));
+    count(depth,$('sDepth'),'级');
+  }catch(e){
+    $('sFiles').textContent='—';
+    $('sDirs').textContent='—';
+    $('sDepth').textContent='—';
+  }
 }
 
-function enterDir(name){path=path?path+'/'+name:name;document.getElementById('viewer').innerHTML='';closeDrawer();load();}
-
-function openFile(name,url){
-  const x=name.toLowerCase();let body='';
-  if(/\.pdf$/.test(x))body='<embed src="'+url+'" type="application/pdf">';
-  else if(/\.(png|jpg|jpeg|gif|webp|bmp)$/.test(x))body='<img src="'+url+'" alt="'+esc(name)+'">';
-  else body='<p class="viewer-tip">此格式不支持在线预览，请点「下载」打开文件。</p>';
-  const v=document.getElementById('viewer');
-  v.innerHTML='<div class="viewer"><div class="viewer-hd"><div class="t">'+ico('i-file')+'<span>'+esc(name)+'</span></div><a class="btn" href="'+url+'" download="'+esc(name)+'">'+ico('i-download')+'下载</a></div><div class="viewer-bd">'+body+'</div></div>';
-  v.scrollIntoView({behavior:'smooth',block:'start'});
-}
-
-let treeCache=null;
-async function buildTree(dir){
-  try{const items=await apiGet(dir);const out=[];
-    for(const it of items){if(it.type==='dir'&&it.name!=='.gitkeep'){out.push({name:it.name,path:it.path.substring(ROOT.length+1),children:await buildTree(it.path)});}}
-    return out.sort((a,b)=>a.name.localeCompare(b.name,'zh-CN'));
-  }catch(e){return [];}
-}
-function renderTreeItems(nodes,container){
-  nodes.forEach(n=>{
-    const item=document.createElement('div');item.className='tree-item'+(path===n.path?' active':'');
-    const hasKids=n.children&&n.children.length;
-    item.innerHTML='<span class="tw">'+(hasKids?ico('i-right','ar'):'')+'</span>'+ico('i-folder','fld')+'<span class="tx">'+esc(n.name)+'</span>';
-    item.onclick=()=>{path=n.path;document.getElementById('viewer').innerHTML='';closeDrawer();load();};
-    container.appendChild(item);
-    const arrow=item.querySelector('.ar');
-    if(hasKids){
-      const kids=document.createElement('div');kids.className='tree-children hidden';
-      renderTreeItems(n.children,kids);
-      item.after(kids);
-      arrow.onclick=e=>{e.stopPropagation();kids.classList.toggle('hidden');arrow.classList.toggle('open');};
+async function loadDirs(){
+  const box=$('dirs');
+  try{
+    const r=await fetch(REPO+'files',{headers:{'Accept':'application/vnd.github+json'}});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const items=(await r.json()).filter(x=>x.type==='dir');
+    if(!items.length){box.innerHTML='<div class="dir-empty">归档目录为空，登录管理后台即可新建。</div>';return;}
+    let h='';
+    for(const d of items){
+      let n=0;
+      try{const sub=await fetch(d.url,{headers:{'Accept':'application/vnd.github+json'}});if(sub.ok)n=(await sub.json()).length;}catch(e){}
+      h+='<a class="dir-row" href="browse.html?path='+encodeURIComponent(d.path)+'">'+ico('i-folder')+'<span class="nm">'+esc(d.name)+'</span><span class="cnt">'+n+' 项</span><span class="go">'+ico('i-arrow')+'</span></a>';
     }
-  });
+    box.innerHTML=h;
+  }catch(e){
+    box.innerHTML='<div class="dir-empty">目录读取失败，请直接进入文件库查看。</div>';
+  }
 }
-async function renderTree(){
-  const el=document.getElementById('tree');
-  if(!treeCache){el.innerHTML='<div class="loading" style="padding:10px;font-size:13px">加载文件夹…</div>';treeCache=await buildTree(ROOT);}
-  el.innerHTML='';
-  const root=document.createElement('div');root.className='tree-item'+(path===''?' active':'');
-  root.innerHTML='<span class="tw"></span>'+ico('i-home','fld')+'<span class="tx">全部文件</span>';
-  root.onclick=()=>{path='';document.getElementById('viewer').innerHTML='';closeDrawer();load();};
-  el.appendChild(root);
-  renderTreeItems(treeCache,el);
-  const active=el.querySelector('.tree-item.active');
-  if(active&&active!==root){let p=active.parentElement;while(p&&p.classList&&p.classList.contains('tree-children')){p.classList.remove('hidden');const prev=p.previousElementSibling;if(prev)prev.querySelector('.ar')?.classList.add('open');p=p.parentElement;}}
-}
-load();
+
+const btn=$('menuBtn'),nav=$('nav'),mask=$('navMask');
+btn.onclick=()=>{const on=nav.classList.toggle('open');mask.classList.toggle('show',on);};
+mask.onclick=()=>{nav.classList.remove('open');mask.classList.remove('show');};
+nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');mask.classList.remove('show');});
+
+loadStats();
+loadDirs();
 </script>
 </body>
 </html>

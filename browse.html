@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>体系文件存档</title>
+<style>
+:root{
+  --brand:#1F4E79; --brand-dark:#173B5C; --brand-soft:#EDF2F7;
+  --bg:#F5F7F9; --surface:#FFFFFF; --ink:#1B2733; --muted:#64748B;
+  --line:#DCE3EA; --line-soft:#EDF1F5; --danger:#B42318; --success:#1E7A4C;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:middle}
+
+/* 顶栏 */
+.topbar{height:56px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 20px;gap:12px;position:sticky;top:0;z-index:40}
+.mark{width:28px;height:28px;border-radius:5px;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.mark .ic{width:17px;height:17px;stroke-width:1.9}
+.brand{font-size:16px;font-weight:600;letter-spacing:.2px;white-space:nowrap}
+.subtitle{font-size:13px;color:var(--muted);white-space:nowrap}
+.spacer{flex:1}
+.menu-toggle{display:none;width:36px;height:36px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:4px;background:var(--surface);cursor:pointer}
+.top-link{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);font-size:13px;text-decoration:none;white-space:nowrap}
+.top-link:hover{border-color:var(--brand);color:var(--brand)}
+.top-link .ic{width:16px;height:16px}
+
+/* 工作区 */
+.workspace{display:flex;min-height:calc(100vh - 56px)}
+.sidebar{width:240px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--line);padding:18px 0}
+.sidebar-hd{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.5px;padding:0 16px 10px}
+.tree-item{display:flex;align-items:center;gap:7px;margin:1px 8px;padding:7px 10px;border-radius:4px;cursor:pointer;user-select:none;font-size:14px;color:var(--ink)}
+.tree-item:hover{background:var(--bg)}
+.tree-item.active{background:var(--brand-soft);color:var(--brand);font-weight:600}
+.tree-item .tw{width:14px;display:inline-flex;justify-content:center;flex-shrink:0}
+.tree-item .tw .ic{width:12px;height:12px;transition:transform .16s}
+.tree-item .tw .ic.open{transform:rotate(90deg)}
+.tree-item .fld{color:var(--muted)}
+.tree-item.active .fld{color:var(--brand)}
+.tree-item .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tree-children{margin-left:17px;border-left:1px solid var(--line);padding-left:3px}
+.tree-children.hidden{display:none}
+
+.main{flex:1;min-width:0;padding:22px 26px;max-width:1280px}
+.crumb{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--muted);margin-bottom:18px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.crumb::-webkit-scrollbar{display:none}
+.crumb a{color:var(--brand);cursor:pointer;text-decoration:none;flex-shrink:0}
+.crumb a:hover{text-decoration:underline}
+.crumb .sep{color:#A8B4C0;display:inline-flex}
+.crumb .sep .ic{width:12px;height:12px}
+.page-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.page-head h1{font-size:20px;font-weight:600;margin:0}
+.page-head .count{font-size:13px;color:var(--muted)}
+
+/* 文件表 */
+.panel{border:1px solid var(--line);border-radius:5px;background:var(--surface);overflow:hidden}
+.thead{display:flex;padding:9px 16px;background:#F8FAFC;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);font-weight:600}
+.thead .c1{flex:1}.thead .c2{width:96px;text-align:right}.thead .c3{width:160px;text-align:right}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line-soft)}
+.row:last-child{border-bottom:none}
+.row:hover{background:#F8FAFC}
+.row.folder{cursor:pointer}
+.nm{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.nm .ic{color:var(--brand)}
+.nm .tx{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sz{width:96px;text-align:right;color:var(--muted);font-size:13px;flex-shrink:0}
+.op{width:160px;display:flex;gap:7px;justify-content:flex-end;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 11px;font-size:13px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--brand);color:var(--brand)}
+.btn .ic{width:15px;height:15px}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-dark);border-color:var(--brand-dark)}
+
+.empty{padding:56px 20px;text-align:center;color:var(--muted)}
+.empty .ic{width:34px;height:34px;color:#B8C4D0;stroke-width:1.2;margin-bottom:12px}
+.empty p{margin:0 0 4px;font-size:15px;color:var(--ink)}
+.empty span{font-size:13px}
+.err{background:#FDF2F0;border:1px solid #E9B7B2;color:var(--danger);padding:11px 14px;border-radius:4px;margin-bottom:14px;font-size:14px}
+.loading{padding:40px 20px;text-align:center;color:var(--muted);font-size:14px}
+
+/* 预览 */
+.viewer{margin-top:16px;border:1px solid var(--line);border-radius:5px;background:var(--surface);overflow:hidden}
+.viewer-hd{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line)}
+.viewer-hd .t{flex:1;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;min-width:0}
+.viewer-hd .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.viewer-bd{padding:16px}
+.viewer-bd img{max-width:100%;height:auto;display:block;margin:0 auto;border:1px solid var(--line-soft)}
+.viewer-bd embed{width:100%;height:70vh;border:1px solid var(--line-soft);display:block}
+.viewer-tip{color:var(--muted);font-size:14px;margin:0}
+
+.mask{display:none;position:fixed;inset:56px 0 0;background:rgba(15,28,44,.42);z-index:49}
+
+@media(max-width:720px){
+  .topbar{padding:0 14px;gap:10px}
+  .menu-toggle{display:inline-flex}
+  .subtitle{display:none}
+  .brand{font-size:15px}
+  .top-link{height:34px;padding:0 9px;font-size:13px}
+  .top-link .lb{display:none}
+  .sidebar{position:fixed;left:0;top:56px;bottom:0;width:270px;z-index:50;transform:translateX(-100%);transition:transform .2s ease;padding-top:14px}
+  .sidebar.open{transform:translateX(0)}
+  .mask.show{display:block}
+  .main{padding:16px 14px}
+  .crumb{margin-bottom:12px}
+  .page-head h1{font-size:18px}
+  .thead{display:none}
+  .row{flex-wrap:wrap;padding:12px 14px;gap:8px}
+  .nm{flex:1 1 100%;font-size:15px}
+  .sz{width:auto;text-align:left;margin-left:28px;font-size:12px}
+  .op{width:auto;margin-left:auto;gap:6px}
+  .btn{height:34px;padding:0 10px}
+  .viewer-bd{padding:10px}
+  .viewer-bd embed{height:62vh}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9.2l1.8 2h8.5A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-11Z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6V3Z"/><path d="M14 3v5h5"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="1"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="m3.5 17 5-5 3.5 3.5 3-3 5.5 5.5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7"/><path d="M5.5 9.5V20h13V9.5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-setting" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.5M12 19v2.5M4.3 4.3l1.8 1.8M17.9 17.9l1.8 1.8M2.5 12H5M19 12h2.5M4.3 19.7l1.8-1.8M17.9 6.1l1.8-1.8"/></symbol>
+</svg>
+
+<header class="topbar">
+  <button class="menu-toggle" id="menuBtn" aria-label="打开目录"><svg class="ic"><use href="#i-menu"></use></svg></button>
+  <span class="mark"><svg class="ic"><use href="#i-folder"></use></svg></span>
+  <span class="brand">体系文件</span>
+  <span class="subtitle">内部资料存档</span>
+  <span class="spacer"></span>
+  <a class="top-link" href="admin/"><svg class="ic"><use href="#i-setting"></use></svg><span class="lb">管理后台</span></a>
+</header>
+<div class="mask" id="mask"></div>
+
+<div class="workspace">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-hd">文件夹</div>
+    <div id="tree"></div>
+  </aside>
+  <main class="main">
+    <div id="err"></div>
+    <nav class="crumb" id="crumb"></nav>
+    <div class="page-head"><h1 id="title">全部文件</h1><span class="count" id="count"></span></div>
+    <div class="panel" id="list"></div>
+    <div id="viewer"></div>
+  </main>
+</div>
+
+<script>
+const REPO='wangzhen110/tixi-files', ROOT='files', BRANCH='main';
+const API='https://api.github.com/repos/'+REPO+'/contents/';
+const RAW='https://raw.githubusercontent.com/'+REPO+'/'+BRANCH+'/';
+let path='';
+try{const qp=new URLSearchParams(location.search).get('path');if(qp)path=qp.replace(/^files\//,'');}catch(e){}
+
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+function ico(id,cls){return '<svg class="ic'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#'+id+'"></use></svg>';}
+function showErr(m){document.getElementById('err').innerHTML='<div class="err">'+esc(m)+'</div>';}
+function clearErr(){document.getElementById('err').innerHTML='';}
+
+const menuBtn=document.getElementById('menuBtn'), sidebar=document.getElementById('sidebar'), mask=document.getElementById('mask');
+function closeDrawer(){sidebar.classList.remove('open');mask.classList.remove('show');}
+menuBtn.onclick=()=>{sidebar.classList.toggle('open');mask.classList.toggle('show');};
+mask.onclick=closeDrawer;
+window.addEventListener('resize',()=>{if(window.innerWidth>720)closeDrawer();});
+
+async function apiGet(dir){
+  const r=await fetch(API+dir.split('/').map(encodeURIComponent).join('/')+'?ref='+BRANCH+'&_t='+Date.now(),
+    {headers:{'Accept':'application/vnd.github+json'},cache:'no-store'});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return await r.json();
+}
+
+function sortItems(a){return a.slice().sort((x,y)=>{if(x.type!==y.type)return x.type==='dir'?-1:1;return x.name.localeCompare(y.name,'zh-CN');});}
+
+function renderCrumb(){
+  const c=document.getElementById('crumb');
+  let h='<a data-path="">'+ico('i-home')+' 全部文件</a>';let acc='';
+  path.split('/').filter(Boolean).forEach(seg=>{
+    acc+=(acc?'/':'')+seg;
+    h+='<span class="sep">'+ico('i-right')+'</span><a data-path="'+esc(acc)+'">'+esc(seg)+'</a>';
+  });
+  c.innerHTML=h;
+  c.querySelectorAll('a').forEach(a=>a.onclick=()=>{path=a.dataset.path;document.getElementById('viewer').innerHTML='';closeDrawer();load();});
+  document.getElementById('title').textContent=path?path.split('/').pop():'全部文件';
+}
+
+function fileIconId(n){const x=n.toLowerCase();if(/\.(png|jpg|jpeg|gif|webp|bmp)$/.test(x))return 'i-img';return 'i-file';}
+function fmtSize(b){if(b<1024)return b+' B';if(b<1048576)return (b/1024).toFixed(1)+' KB';if(b<1073741824)return (b/1048576).toFixed(1)+' MB';return (b/1073741824).toFixed(1)+' GB';}
+
+async function load(){
+  clearErr();renderCrumb();
+  const dir=path?ROOT+'/'+path:ROOT;
+  const listEl=document.getElementById('list');
+  listEl.innerHTML='<div class="loading">正在加载…</div>';
+  try{
+    let items;
+    try{items=await apiGet(dir);}catch(e){items=[];}
+    items=sortItems(items.filter(i=>i.name!=='.gitkeep'));
+    document.getElementById('count').textContent=items.length+' 项';
+    if(!items.length){
+      listEl.innerHTML='<div class="empty">'+ico('i-folder')+'<p>这个文件夹是空的</p><span>文件由管理员在后台上传后显示在这里</span></div>';
+      renderTree();return;
+    }
+    let h='<div class="thead"><span class="c1">名称</span><span class="c2">大小</span><span class="c3">操作</span></div>';
+    items.forEach((it,idx)=>{
+      const isDir=it.type==='dir';
+      const raw=RAW+it.path.split('/').map(encodeURIComponent).join('/');
+      h+='<div class="row'+(isDir?' folder':'')+'" data-idx="'+idx+'">';
+      h+='<div class="nm">'+ico(isDir?'i-folder':fileIconId(it.name))+'<span class="tx">'+esc(it.name)+'</span></div>';
+      h+='<div class="sz">'+(isDir?'文件夹':fmtSize(it.size||0))+'</div>';
+      h+='<div class="op">';
+      if(isDir){h+='<button class="btn" data-open="'+idx+'">打开</button>';}
+      else{h+='<button class="btn" data-preview="'+idx+'">'+ico('i-eye')+'预览</button><a class="btn primary" href="'+raw+'" download="'+esc(it.name)+'">'+ico('i-download')+'下载</a>';}
+      h+='</div></div>';
+    });
+    listEl.innerHTML=h;
+    listEl.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>enterDir(items[+b.dataset.open].name));
+    listEl.querySelectorAll('[data-preview]').forEach(b=>b.onclick=()=>{
+      const it=items[+b.dataset.preview];const raw=RAW+it.path.split('/').map(encodeURIComponent).join('/');
+      openFile(it.name,raw);
+    });
+    listEl.querySelectorAll('.row.folder').forEach(r=>r.onclick=e=>{
+      if(e.target.closest('.op'))return;
+      enterDir(items[+r.dataset.idx].name);
+    });
+    renderTree();
+  }catch(e){listEl.innerHTML='';showErr('读取失败：'+e.message);}
+}
+
+function enterDir(name){path=path?path+'/'+name:name;document.getElementById('viewer').innerHTML='';closeDrawer();load();}
+
+function openFile(name,url){
+  const x=name.toLowerCase();let body='';
+  if(/\.pdf$/.test(x))body='<embed src="'+url+'" type="application/pdf">';
+  else if(/\.(png|jpg|jpeg|gif|webp|bmp)$/.test(x))body='<img src="'+url+'" alt="'+esc(name)+'">';
+  else body='<p class="viewer-tip">此格式不支持在线预览，请点「下载」打开文件。</p>';
+  const v=document.getElementById('viewer');
+  v.innerHTML='<div class="viewer"><div class="viewer-hd"><div class="t">'+ico('i-file')+'<span>'+esc(name)+'</span></div><a class="btn" href="'+url+'" download="'+esc(name)+'">'+ico('i-download')+'下载</a></div><div class="viewer-bd">'+body+'</div></div>';
+  v.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+let treeCache=null;
+async function buildTree(dir){
+  try{const items=await apiGet(dir);const out=[];
+    for(const it of items){if(it.type==='dir'&&it.name!=='.gitkeep'){out.push({name:it.name,path:it.path.substring(ROOT.length+1),children:await buildTree(it.path)});}}
+    return out.sort((a,b)=>a.name.localeCompare(b.name,'zh-CN'));
+  }catch(e){return [];}
+}
+function renderTreeItems(nodes,container){
+  nodes.forEach(n=>{
+    const item=document.createElement('div');item.className='tree-item'+(path===n.path?' active':'');
+    const hasKids=n.children&&n.children.length;
+    item.innerHTML='<span class="tw">'+(hasKids?ico('i-right','ar'):'')+'</span>'+ico('i-folder','fld')+'<span class="tx">'+esc(n.name)+'</span>';
+    item.onclick=()=>{path=n.path;document.getElementById('viewer').innerHTML='';closeDrawer();load();};
+    container.appendChild(item);
+    const arrow=item.querySelector('.ar');
+    if(hasKids){
+      const kids=document.createElement('div');kids.className='tree-children hidden';
+      renderTreeItems(n.children,kids);
+      item.after(kids);
+      arrow.onclick=e=>{e.stopPropagation();kids.classList.toggle('hidden');arrow.classList.toggle('open');};
+    }
+  });
+}
+async function renderTree(){
+  const el=document.getElementById('tree');
+  if(!treeCache){el.innerHTML='<div class="loading" style="padding:10px;font-size:13px">加载文件夹…</div>';treeCache=await buildTree(ROOT);}
+  el.innerHTML='';
+  const root=document.createElement('div');root.className='tree-item'+(path===''?' active':'');
+  root.innerHTML='<span class="tw"></span>'+ico('i-home','fld')+'<span class="tx">全部文件</span>';
+  root.onclick=()=>{path='';document.getElementById('viewer').innerHTML='';closeDrawer();load();};
+  el.appendChild(root);
+  renderTreeItems(treeCache,el);
+  const active=el.querySelector('.tree-item.active');
+  if(active&&active!==root){let p=active.parentElement;while(p&&p.classList&&p.classList.contains('tree-children')){p.classList.remove('hidden');const prev=p.previousElementSibling;if(prev)prev.querySelector('.ar')?.classList.add('open');p=p.parentElement;}}
+}
+load();
+</script>
+</body>
+</html>
