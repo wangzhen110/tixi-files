@@ -284,11 +284,11 @@ function count(n,el,suffix){
 async function loadAll(){
   const dirBox=$('dirs');
   try{
-    let files=0,dirs=0,depth=0;
+    let files=0,dirs=0,depth=0,ok=true;
     const roots=[];
     async function walk(url,level){
       const r=await fetch(url,{headers:{'Accept':'application/vnd.github+json'}});
-      if(!r.ok)return;
+      if(!r.ok){ok=false;return;}
       const items=await r.json();
       for(const it of items){
         if(it.type==='file')files++;
@@ -305,6 +305,7 @@ async function loadAll(){
       }
     }
     await walk(REPO+'files',0);
+    if(!ok)throw new Error('GitHub API 不可用');
     count(files,$('sFiles'));
     count(dirs,$('sDirs'));
     count(depth,$('sDepth'),'级');
