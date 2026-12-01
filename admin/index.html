@@ -73,14 +73,14 @@ body{margin:0;background:var(--bg);color:var(--ink);
 .sidebar{width:264px;flex-shrink:0;background:var(--card);border-right:1px solid var(--line);
   padding:20px 12px;overflow:auto}
 .sidebar h2{font-size:13px;color:var(--muted);margin:0 0 14px 12px;letter-spacing:1px;font-weight:700}
-.tree-item{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:8px;cursor:pointer;
-  font-size:15px;user-select:none;transition:background .12s}
-.tree-item:hover{background:#f5f7fa}
-.tree-item.active{background:var(--blue-soft);color:var(--blue);font-weight:700}
+.tree-item{display:flex;align-items:center;gap:8px;padding:9px 12px;margin:2px 0;border-radius:8px;cursor:pointer;
+  font-size:15px;user-select:none;transition:background .12s,border-color .12s;border:1px solid transparent}
+.tree-item:hover{background:#f5f7fa;border-color:#e7ecf3}
+.tree-item.active{background:var(--blue-soft);border-color:#c9dcf2;color:var(--blue);font-weight:700}
 .tree-item .arrow{width:14px;text-align:center;color:var(--muted);font-size:12px;display:inline-block;transition:transform .15s}
 .tree-item .arrow.open{transform:rotate(90deg)}
 .tree-item .ico{font-size:18px}
-.tree-children{margin-left:16px;border-left:1px dashed var(--line);padding-left:6px}
+.tree-children{margin-left:18px;border-left:1px solid #dbe3ed;padding-left:9px}
 .tree-children.hidden{display:none}
 
 .main{flex:1;padding:26px 30px;min-width:0;max-width:1400px}
@@ -418,10 +418,10 @@ function renderTreeItems(nodes,container){
     const hasKids=n.children&&n.children.length;
     item.innerHTML='<span class="arrow">'+(hasKids?'▶':'·')+'</span><span class="ico">📁</span><span>'+esc(n.name)+'</span>';
     item.onclick=()=>{path=n.path;load();};
+    container.appendChild(item);
     const arrow=item.querySelector('.arrow');
     if(hasKids){const kids=document.createElement('div');kids.className='tree-children hidden';renderTreeItems(n.children,kids);item.after(kids);
       arrow.onclick=e=>{e.stopPropagation();kids.classList.toggle('hidden');arrow.classList.toggle('open');};}
-    container.appendChild(item);
   });
 }
 async function renderTree(){

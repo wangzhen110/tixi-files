@@ -199,6 +199,7 @@ function renderTreeItems(nodes,container,level){
     const hasKids=n.children&&n.children.length;
     item.innerHTML='<span class="arrow'+(hasKids?'':' ')+'">'+(hasKids?'▶':'·')+'</span><span class="ico">📁</span><span>'+esc(n.name)+'</span>';
     item.onclick=()=>{path=n.path;document.getElementById('viewer').innerHTML='';load();};
+    container.appendChild(item);
     const arrow=item.querySelector('.arrow');
     if(hasKids){
       const kids=document.createElement('div');kids.className='tree-children hidden';
@@ -206,7 +207,6 @@ function renderTreeItems(nodes,container,level){
       item.after(kids);
       arrow.onclick=e=>{e.stopPropagation();kids.classList.toggle('hidden');arrow.classList.toggle('open');};
     }
-    container.appendChild(item);
   });
 }
 async function renderTree(){
