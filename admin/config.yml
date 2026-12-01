@@ -9,6 +9,9 @@ backend:
   name: github
   repo: wangzhen110/tixi-files
   branch: main
+  # GitHub Pages 没有服务端，Netlify OAuth 网关对本站点无效（跳 api.netlify.com 报 404）
+  # 只保留访问令牌登录；令牌在登录页可一键跳转到 GitHub 生成
+  auth_methods: [token]
 
 # 文件实际存放在仓库 files/ 目录，公开地址为 /files/
 media_folder: /files
