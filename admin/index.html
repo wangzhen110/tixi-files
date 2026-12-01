@@ -285,6 +285,32 @@ async function api(method,dir,body){
   if(!r.ok){let msg='';try{const j=await r.json();msg=j.message||'';}catch(e){msg=await r.text();}throw new Error('HTTP '+r.status+' '+msg);}
   return r.status===204?null:await r.json();
 }
+/* 目录索引同步：前台只读静态 catalog.json，避免匿名 API 限流导致文件不显示 */
+async function syncCatalog(){
+  try{
+    const items=[];
+    async function walk(dir){
+      const arr=await api('GET',dir);
+      for(const it of arr){
+        if(it.name==='.gitkeep')continue;
+        if(it.type==='dir'){items.push({p:it.path,n:it.name,t:'d',s:0});await walk(it.path);}
+        else items.push({p:it.path,n:it.name,t:'f',s:it.size||0});
+      }
+    }
+    await walk(ROOT);
+    const body=JSON.stringify({generatedAt:new Date().toISOString(),items});
+    let sha=null;
+    try{const cur=await api('GET','catalog.json');sha=cur.sha;}catch(e){}
+    const payload={message:'更新文件目录索引',content:bytesToB64(new TextEncoder().encode(body)),branch:BRANCH};
+    if(sha)payload.sha=sha;
+    await api('PUT','catalog.json',payload);
+    return true;
+  }catch(e){console.warn('目录索引同步失败',e);return false;}
+}
+async function afterChange(){
+  const ok=await syncCatalog();
+  if(!ok)toast('操作已完成，但目录索引同步失败，请稍后刷新页面重试');
+}
 function pathOf(dir){return (path?ROOT+'/'+path:ROOT)+(dir?'/'+dir:'');}
 function sortItems(a){return a.slice().sort((x,y)=>{if(x.type!==y.type)return x.type==='dir'?-1:1;return x.name.localeCompare(y.name,'zh-CN');});}
 function fileIconId(n){const x=n.toLowerCase();if(/\.(png|jpg|jpeg|gif|webp|bmp)$/.test(x))return 'i-img';return 'i-file';}
@@ -349,7 +375,7 @@ function newFolder(){
     const name=root.querySelector('#mName').value.trim();
     if(!name){toast('请输入文件夹名称');return false;}
     try{await api('PUT',pathOf(name+'/.gitkeep'),{message:'新建文件夹：'+name,content:'',branch:BRANCH});
-      treeCache=null;toast('文件夹「'+name+'」已创建');load();}
+      treeCache=null;toast('文件夹「'+name+'」已创建');await afterChange();load();}
     catch(e){toast('创建失败：'+e.message);return false;}
   },'创建');
   setTimeout(()=>document.getElementById('mName')?.focus(),50);
@@ -374,7 +400,7 @@ function renameItem(it){
         await api('PUT',pathOf(name),{message:'重命名文件',content:detail.content||'',branch:BRANCH});
         await api('DELETE',it.path,{message:'重命名文件',sha:it.sha,branch:BRANCH});
       }
-      treeCache=null;toast('已重命名为「'+name+'」');load();
+      treeCache=null;toast('已重命名为「'+name+'」');await afterChange();load();
     }catch(e){toast('重命名失败：'+e.message);return false;}
   },'保存');
   setTimeout(()=>document.getElementById('mName')?.select(),50);
@@ -388,7 +414,7 @@ function deleteItem(it){
       }else{
         await api('DELETE',it.path,{message:'删除文件',sha:it.sha,branch:BRANCH});
       }
-      treeCache=null;toast('已删除「'+it.name+'」');load();
+      treeCache=null;toast('已删除「'+it.name+'」');await afterChange();load();
     }catch(e){toast('删除失败：'+e.message);return false;}
   },'确认删除',true);
 }
@@ -406,6 +432,7 @@ async function uploadFiles(files){
     }catch(e){toast('上传「'+f.name+'」失败：'+e.message);}
   }
   setTimeout(()=>document.getElementById('progress').classList.add('hidden'),2500);
+  await afterChange();
   load();
 }
 document.getElementById('newFolderBtn').onclick=newFolder;
