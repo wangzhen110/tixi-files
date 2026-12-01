@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+# 体系文件管理后台配置
+# 前台公开只读：任何人可浏览、下载；后台需 GitHub 账号登录才能上传/建文件夹
+
+site_url: https://wangzhen110.github.io/tixi-files/
+display_url: https://wangzhen110.github.io/tixi-files/
+
+backend:
+  name: github
+  repo: wangzhen110/tixi-files
+  branch: main
+
+# 文件实际存放在仓库 files/ 目录，公开地址为 /files/
+media_folder: /files
+public_folder: /files
+
+# 纯文件库：只管理文件夹和文件，不写 Markdown 文章
+asset_collections:
+  - name: files
+    label: 体系文件
+    icon: folder
+    media_folder: /files
+    public_folder: /files
+
+collections: []

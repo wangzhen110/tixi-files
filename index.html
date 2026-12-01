@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>体系文件存档</title>
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--ink:#1b1f23;--muted:#667085;--line:#e4e7ec;--blue:#1859b8;--blue-soft:#eaf1fb}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:16px;line-height:1.6}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:18px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header h1{font-size:21px;margin:0;font-weight:700}
+  header .sub{color:var(--muted);font-size:14px}
+  header .spacer{flex:1}
+  header a{color:var(--blue);text-decoration:none;font-size:14px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#fff}
+  header a:hover{background:var(--blue-soft)}
+  .wrap{max-width:1180px;margin:24px auto;padding:0 20px}
+  .crumb{font-size:15px;color:var(--muted);margin-bottom:14px}
+  .crumb a{color:var(--blue);text-decoration:none;cursor:pointer}
+  .crumb a:hover{text-decoration:underline}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 0;min-height:200px}
+  .row{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);cursor:pointer}
+  .row:last-child{border-bottom:none}
+  .row:hover{background:#f9fafb}
+  .row .ico{font-size:22px;width:28px;text-align:center}
+  .row .name{flex:1;font-weight:600;word-break:break-all}
+  .row .meta{color:var(--muted);font-size:13px;white-space:nowrap}
+  .row .act{font-size:13px;color:var(--blue);padding:6px 12px;border:1px solid var(--line);border-radius:6px;text-decoration:none}
+  .row .act:hover{background:var(--blue-soft)}
+  .empty{padding:48px 20px;text-align:center;color:var(--muted)}
+  .viewer{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}
+  .viewer h3{margin:0 0 12px;font-size:17px}
+  .viewer img{max-width:100%;max-height:70vh;display:block;border:1px solid var(--line);border-radius:8px}
+  .viewer embed{width:100%;height:75vh;border:1px solid var(--line);border-radius:8px}
+  .viewer .dl{display:inline-block;margin-bottom:12px;color:var(--blue);text-decoration:none;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:6px}
+  .viewer .dl:hover{background:var(--blue-soft)}
+  .err{background:#fff3f3;border:1px solid #f5c2c2;color:#a02020;padding:14px 18px;border-radius:10px;margin-bottom:16px;white-space:pre-wrap;font-size:14px}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>体系文件存档</h1>
+  <span class="sub">公开浏览 · 无需登录</span>
+  <span class="spacer"></span>
+  <a href="admin/">管理后台（需授权）</a>
+</header>
+<div class="wrap">
+  <div id="err"></div>
+  <div class="crumb" id="crumb"></div>
+  <div class="panel" id="list"></div>
+  <div id="viewer"></div>
+</div>
+<footer>文件来源于公开仓库 · 浏览和下载无需密码</footer>
+<script>
+const REPO = 'wangzhen110/tixi-files';
+const ROOT = 'files';
+const API = 'https://api.github.com/repos/' + REPO + '/contents/';
+const RAW = 'https://raw.githubusercontent.com/' + REPO + '/main/';
+let path = '';
+
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function showErr(msg){ document.getElementById('err').innerHTML='<div class="err">'+esc(msg)+'</div>'; }
+function clearErr(){ document.getElementById('err').innerHTML=''; }
+
+function renderCrumb(){
+  const c=document.getElementById('crumb');
+  let h='<a data-path="">首页</a>';
+  let acc='';
+  path.split('/').filter(Boolean).forEach(seg=>{ acc += (acc?'/':'')+seg; h+=' / <a data-path="'+esc(acc)+'">'+esc(seg)+'</a>'; });
+  c.innerHTML=h;
+  c.querySelectorAll('a').forEach(a=>a.onclick=()=>{ path=a.dataset.path; document.getElementById('viewer').innerHTML=''; load(); });
+}
+
+async function load(){
+  clearErr(); renderCrumb();
+  const full = path ? ROOT+'/'+path : ROOT;
+  const listEl=document.getElementById('list');
+  listEl.innerHTML='<div class="empty">加载中…</div>';
+  try{
+    const r=await fetch(API+encodeURI(full),{headers:{'Accept':'application/vnd.github+json'}});
+    if(!r.ok){
+      if(r.status===404){ listEl.innerHTML='<div class="empty">暂无文件。文件由管理员通过后台上传后会显示在这里。</div>'; return; }
+      throw new Error('HTTP '+r.status+' '+ (await r.text()).slice(0,200));
+    }
+    const items=await r.json();
+    items.sort((a,b)=>{ if(a.type!==b.type) return a.type==='dir'?-1:1; return a.name.localeCompare(b.name,'zh'); });
+    if(!items.length){ listEl.innerHTML='<div class="empty">此文件夹为空。</div>'; return; }
+    listEl.innerHTML='';
+    items.forEach(it=>{
+      const row=document.createElement('div'); row.className='row';
+      const isDir=it.type==='dir';
+      if(isDir){
+        row.innerHTML='<span class="ico">📁</span><span class="name">'+esc(it.name)+'</span><span class="meta">文件夹</span>';
+        row.onclick=()=>{ path = path ? path+'/'+it.name : it.name; document.getElementById('viewer').innerHTML=''; load(); };
+      }else{
+        const rawPath = it.path.split('/').map(encodeURIComponent).join('/');
+        const url = RAW+rawPath;
+        row.innerHTML='<span class="ico">'+fileIcon(it.name)+'</span><span class="name">'+esc(it.name)+'</span>'+
+          '<span class="meta">'+fmtSize(it.size)+'</span>'+
+          '<a class="act" href="'+url+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">打开</a>'+
+          '<a class="act" href="'+url+'" download="'+esc(it.name)+'" onclick="event.stopPropagation()">下载</a>';
+        row.onclick=()=>openFile(it.name,url);
+      }
+      listEl.appendChild(row);
+    });
+  }catch(e){ listEl.innerHTML=''; showErr('读取仓库失败：'+e.message+'\n请确认仓库 '+REPO+' 为公开仓库。'); }
+}
+
+function fileIcon(n){ const x=n.toLowerCase(); if(/\.pdf$/.test(x))return '📕'; if(/\.(png|jpg|jpeg|gif|webp|bmp)$/.test(x))return '🖼️'; if(/\.(doc|docx)$/.test(x))return '📘'; if(/\.(xls|xlsx|csv)$/.test(x))return '📗'; return '📄'; }
+function fmtSize(b){ if(b<1024)return b+' B'; if(b<1048576)return (b/1024).toFixed(1)+' KB'; return (b/1048576).toFixed(1)+' MB'; }
+
+function openFile(name,url){
+  const v=document.getElementById('viewer'); const x=name.toLowerCase();
+  let body='';
+  if(/\.pdf$/.test(x)) body='<embed src="'+url+'" type="application/pdf">';
+  else if(/\.(png|jpg|jpeg|gif|webp|bmp)$/.test(x)) body='<img src="'+url+'" alt="'+esc(name)+'">';
+  else body='<p>此格式暂不支持在线预览，请用「下载」打开。</p>';
+  v.innerHTML='<div class="viewer"><h3>'+esc(name)+'</h3><a class="dl" href="'+url+'" download="'+esc(name)+'">下载文件</a>'+body+'</div>';
+  v.scrollIntoView({behavior:'smooth'});
+}
+load();
+</script>
+</body>
+</html>
