@@ -22,4 +22,13 @@ asset_collections:
     media_folder: /files
     public_folder: /files
 
-collections: []
+# Sveltia 5.x 要求至少有一个可见集合（asset_collections 不算），用一个占位单页满足校验
+singletons:
+  - name: about
+    label: 后台说明
+    file: admin/about.md
+    fields:
+      - name: title
+        label: 标题
+        widget: string
+        default: 体系文件管理后台
