@@ -1,133 +1,370 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="robots" content="noindex" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>体系文件管理后台</title>
-    <style>
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #f4f6f8;
-        font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
-        color: #1f2937;
-      }
-      .card {
-        width: 360px;
-        max-width: calc(100vw - 32px);
-        background: #fff;
-        border: 1px solid #e5e7eb;
-        border-radius: 12px;
-        padding: 32px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, .06);
-      }
-      h1 { font-size: 20px; margin: 0 0 8px; }
-      p.sub { font-size: 13px; color: #6b7280; margin: 0 0 24px; line-height: 1.6; }
-      label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
-      input {
-        width: 100%;
-        padding: 12px 14px;
-        font-size: 16px;
-        border: 1px solid #d1d5db;
-        border-radius: 8px;
-        outline: none;
-      }
-      input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
-      button {
-        width: 100%;
-        margin-top: 16px;
-        padding: 12px;
-        font-size: 16px;
-        font-weight: 600;
-        color: #fff;
-        background: #2563eb;
-        border: 0;
-        border-radius: 8px;
-        cursor: pointer;
-      }
-      button:disabled { background: #93c5fd; cursor: wait; }
-      .err { color: #dc2626; font-size: 13px; min-height: 20px; margin-top: 12px; }
-      .hint { font-size: 12px; color: #9ca3af; margin-top: 20px; line-height: 1.6; }
-    </style>
-  </head>
-  <body>
-    <div class="card">
-      <h1>体系文件管理后台</h1>
-      <p class="sub">输入你自己的密码进入后台。令牌已加密存储，密码错误无法解出令牌。</p>
-      <label for="pwd">你的密码</label>
-      <input id="pwd" type="password" autocomplete="current-password" placeholder="请输入密码" />
-      <button id="go">进入后台</button>
-      <div class="err" id="err"></div>
-      <div class="hint">前台浏览不需要密码：<a href="../">查看文件</a></div>
-    </div>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>体系文件管理后台</title>
+<style>
+:root{
+  --blue:#1a5fb4; --blue-dark:#154b8f; --blue-soft:#e8f0fb;
+  --bg:#f3f5f8; --card:#fff; --ink:#1c2530; --muted:#68758a; --line:#e2e7ee;
+  --red:#c0392b; --red-soft:#fdf0ee; --green:#1a7f4b; --shadow:0 2px 12px rgba(20,40,80,.07);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-size:16px;line-height:1.5}
+.hidden{display:none !important}
 
-    <script>
-      const PAYLOAD = {"v":1,"s":"0VucZmu7Uj4Yk7Rw5mJt3w==","i":"2R8XeckqafCD8wTz","d":"l9h6SojICL+eKryqoOFlMjbmgbPfMbsgqfzQYRXmcgSFNkQsGZJrwyR9NccsnBZfcnX4MFcjikDFVEIkalr8pdweDtW5b+ZdacL4tXbZ4n/OQUN05JlpyZj2exaFmmwpnpSGY/fe/1+LN9TLp2LRYU7qgFA+qp8Ee7SvI6qAgAE/SDIalNky0KAPSxnQ73AIrDTxmgDtBDmBEr4dnrwWh7VTNttsjyBRRuFCrTA3157AVViNYndjvv+8JuPW4DUEF+zDBix1qlHm7JHEmuI+RkcfpqOkkiSyJvqkLDZ1IpUnjjO0llw0JaRvRN1Y7J9eOPAXYJyO8uOm3i4GOgI3x+wr+Czb9kEPRHqikKfiM1DmIadMRLjP","it":600000};
-      const errEl = document.getElementById('err');
-      const goBtn = document.getElementById('go');
-      const pwdEl = document.getElementById('pwd');
+/* ===== 登录页 ===== */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{width:420px;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:36px;box-shadow:var(--shadow)}
+.login-card h1{font-size:24px;margin:0 0 8px;color:var(--blue)}
+.login-card .sub{color:var(--muted);font-size:14px;margin:0 0 28px;line-height:1.7}
+.login-card label{display:block;font-size:14px;font-weight:600;margin-bottom:8px}
+.login-card input{width:100%;padding:13px 15px;font-size:16px;border:1px solid var(--line);border-radius:9px;outline:none}
+.login-card input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,95,180,.12)}
+.btn{font-size:15px;font-weight:600;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.btn:hover{background:#f5f7fa}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.primary:hover{background:var(--blue-dark)}
+.btn.danger{color:var(--red);border-color:#e8c4c4}
+.btn.danger:hover{background:var(--red-soft)}
+.btn.wide{width:100%;margin-top:18px;padding:13px;font-size:16px}
+.err{background:#fff2f2;border:1px solid #f3c4c4;color:#a32020;padding:12px 16px;border-radius:9px;margin-top:14px;font-size:14px}
 
-      function b64ToBytes(s) {
-        const bin = atob(s);
-        const out = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-        return out;
-      }
+/* ===== 管理界面 ===== */
+.topbar{background:var(--card);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow)}
+.topbar .logo{font-size:21px;font-weight:700;color:var(--blue)}
+.topbar .tag{font-size:13px;color:var(--green);background:#e9f5ee;padding:4px 10px;border-radius:20px}
+.topbar .spacer{flex:1}
+.topbar a.btn{text-decoration:none;font-size:15px}
+.layout{display:flex;min-height:calc(100vh - 62px)}
+.sidebar{width:260px;flex-shrink:0;background:var(--card);border-right:1px solid var(--line);padding:18px 12px;overflow:auto}
+.sidebar h2{font-size:13px;color:var(--muted);margin:0 0 12px 10px;letter-spacing:1px;font-weight:600}
+.tree-item{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:15px;user-select:none}
+.tree-item:hover{background:#f5f7fa}
+.tree-item.active{background:var(--blue-soft);color:var(--blue);font-weight:600}
+.tree-item .arrow{width:14px;text-align:center;color:var(--muted);font-size:12px}
+.tree-item .arrow.open{transform:rotate(90deg)}
+.tree-item .ico{font-size:18px}
+.tree-children{margin-left:16px;border-left:1px dashed var(--line);padding-left:6px}
+.tree-children.hidden{display:none}
+.main{flex:1;padding:24px 28px;min-width:0}
+.crumb{font-size:14px;color:var(--muted);margin-bottom:16px}
+.crumb a{color:var(--blue);cursor:pointer;text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+.crumb span{margin:0 6px;color:#b0b8c4}
+.toolbar{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.toolbar h1{font-size:22px;margin:0;flex:1}
+.toolbar .count{font-size:14px;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.table-head{display:flex;padding:12px 20px;background:#f8fafc;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);font-weight:600}
+.table-head .c1{flex:1}.table-head .c2{width:110px;text-align:right}.table-head .c3{width:300px;text-align:right}
+.row{display:flex;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);gap:12px}
+.row:last-child{border-bottom:none}
+.row:hover{background:#fafbfd}
+.row .name{flex:1;display:flex;align-items:center;gap:12px;min-width:0}
+.row .name .ico{font-size:24px;width:30px;text-align:center}
+.row .name .txt{font-weight:600;word-break:break-all}
+.row .size{width:110px;text-align:right;color:var(--muted);font-size:14px}
+.row .acts{width:300px;text-align:right;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.row .acts .btn{padding:6px 12px;font-size:13px}
+.empty{padding:60px 20px;text-align:center;color:var(--muted)}
+.dropzone{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);font-size:14px;margin-bottom:18px;background:#fff;transition:.2s}
+.dropzone.over{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.progress{margin:14px 0;padding:12px 16px;background:var(--blue-soft);border-radius:9px;font-size:14px;color:var(--blue)}
+.toast{position:fixed;right:24px;bottom:24px;background:#1c2530;color:#fff;padding:14px 20px;border-radius:10px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:999;max-width:400px}
 
-      async function deriveKey(password, saltB64, iterations) {
-        const base = await crypto.subtle.importKey(
-          'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']
-        );
-        return crypto.subtle.deriveKey(
-          { name: 'PBKDF2', salt: b64ToBytes(saltB64), iterations, hash: 'SHA-256' },
-          base,
-          { name: 'AES-GCM', length: 256 },
-          false,
-          ['decrypt']
-        );
-      }
+/* 弹窗 */
+.modal-mask{position:fixed;inset:0;background:rgba(20,30,50,.45);display:flex;align-items:center;justify-content:center;z-index:500;padding:20px}
+.modal{background:#fff;border-radius:14px;padding:28px;width:420px;max-width:100%;box-shadow:0 12px 40px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 18px;font-size:19px}
+.modal label{display:block;font-size:14px;font-weight:600;margin-bottom:8px}
+.modal input{width:100%;padding:12px 14px;font-size:16px;border:1px solid var(--line);border-radius:8px;outline:none}
+.modal input:focus{border-color:var(--blue)}
+.modal .btns{display:flex;gap:10px;justify-content:flex-end;margin-top:22px}
 
-      async function unlock() {
-        errEl.textContent = '';
-        const password = pwdEl.value;
-        if (!password) { errEl.textContent = '请输入密码'; return; }
-        goBtn.disabled = true;
-        goBtn.textContent = '正在解密…';
-        try {
-          const key = await deriveKey(password, PAYLOAD.s, PAYLOAD.it);
-          const plain = await crypto.subtle.decrypt(
-            { name: 'AES-GCM', iv: b64ToBytes(PAYLOAD.i) },
-            key,
-            b64ToBytes(PAYLOAD.d)
-          );
-          const user = JSON.parse(new TextDecoder().decode(plain));
-          // 只有解密成功才把登录态写入，Sveltia 会自动读取并进入
-          localStorage.setItem('sveltia-cms.user', JSON.stringify(user));
-          pwdEl.value = '';
-          const script = document.createElement('script');
-          script.src = 'https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js';
-          document.body.appendChild(script);
-        } catch (e) {
-          errEl.textContent = '密码错误，请重试';
-          goBtn.disabled = false;
-          goBtn.textContent = '进入后台';
+@media(max-width:800px){
+  .layout{flex-direction:column}
+  .sidebar{width:100%;border-right:none;border-bottom:1px solid var(--line)}
+  .main{padding:18px}
+  .table-head .c2,.row .size{display:none}
+  .row .acts{width:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- 登录页 -->
+<div id="loginPage" class="login-wrap">
+  <div class="login-card">
+    <h1>📁 体系文件管理后台</h1>
+    <p class="sub">输入你自己的密码进入后台。令牌已加密存储，密码错误无法解出令牌。</p>
+    <label for="pwd">你的密码</label>
+    <input id="pwd" type="password" autocomplete="current-password" placeholder="请输入密码">
+    <button id="go" class="btn primary wide">进入后台</button>
+    <div id="loginErr"></div>
+    <p class="sub" style="margin:22px 0 0;font-size:13px">只是浏览文件？<a href="../">前往公开浏览页</a></p>
+  </div>
+</div>
+
+<!-- 管理界面 -->
+<div id="adminPage" class="hidden">
+  <div class="topbar">
+    <div class="logo">📁 体系文件管理</div>
+    <div class="tag">● 已登录</div>
+    <div class="spacer"></div>
+    <a class="btn" href="../" target="_blank">查看前台</a>
+    <button class="btn" id="logoutBtn">退出登录</button>
+  </div>
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>文件夹</h2>
+      <div id="tree"></div>
+    </aside>
+    <main class="main">
+      <div id="msg"></div>
+      <div class="crumb" id="crumb"></div>
+      <div class="toolbar">
+        <h1 id="title">全部文件</h1>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="dropzone" id="dropzone">📤 把文件拖到这里即可上传到当前文件夹</div>
+      <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+        <button class="btn primary" id="newFolderBtn">📁 新建文件夹</button>
+        <button class="btn primary" id="uploadBtn">⬆ 上传文件</button>
+        <input type="file" id="fileInput" multiple class="hidden">
+      </div>
+      <div class="progress hidden" id="progress"></div>
+      <div class="panel" id="list"></div>
+    </main>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+/* ===== 密码解锁 ===== */
+const PAYLOAD = {"v":1,"s":"mbKfvKhx14+D8egw5wCb7Q==","i":"JJ3fizmj0M60pfpr","d":"qTdld+kZcZPKv7YJCGibWsuv4W/Jig6o7mn1UwRgTFilH+nrLRRcpGPZ7V3Bos6tbUzEcOsK0I4Q8eIVlpnoPWwtLhKKHTmM9DKueK+A/s9IcNrBvh498oC2A/h7WwOzqBwRqv11ywYc68qfhfD+zywRRDDh+ZiYqdxK/B7i7So=","it":600000};
+const REPO='wangzhen110/tixi-files', ROOT='files', BRANCH='main';
+const API='https://api.github.com/repos/'+REPO+'/contents/';
+const RAW='https://raw.githubusercontent.com/'+REPO+'/'+BRANCH+'/';
+let TOKEN='', path='', treeCache=null, currentItems=[];
+
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+function b64ToBytes(s){const bin=atob(s);const out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;}
+function bytesToB64(bytes){let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s);}
+function toast(msg){const r=document.getElementById('toastRoot');r.innerHTML='<div class="toast">'+esc(msg)+'</div>';setTimeout(()=>r.innerHTML='',3500);}
+function showErr(m){document.getElementById('msg').innerHTML='<div class="err">'+esc(m)+'</div>';}
+function clearErr(){document.getElementById('msg').innerHTML='';}
+
+async function deriveKey(password,saltB64,iterations){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64ToBytes(saltB64),iterations,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+}
+
+async function unlock(){
+  const pwd=document.getElementById('pwd').value;
+  if(!pwd){document.getElementById('loginErr').innerHTML='<div class="err">请输入密码</div>';return;}
+  const btn=document.getElementById('go');btn.disabled=true;btn.textContent='正在解密…';
+  try{
+    const key=await deriveKey(pwd,PAYLOAD.s,PAYLOAD.it);
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64ToBytes(PAYLOAD.i)},key,b64ToBytes(PAYLOAD.d));
+    const user=JSON.parse(new TextDecoder().decode(plain));
+    TOKEN=user.token;
+    localStorage.setItem('tixi-auth-token',TOKEN);
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('adminPage').classList.remove('hidden');
+    load();
+  }catch(e){
+    document.getElementById('loginErr').innerHTML='<div class="err">密码错误，请重试</div>';
+    btn.disabled=false;btn.textContent='进入后台';
+  }
+}
+document.getElementById('go').onclick=unlock;
+document.getElementById('pwd').addEventListener('keydown',e=>{if(e.key==='Enter')unlock();});
+document.getElementById('logoutBtn').onclick=()=>{localStorage.removeItem('tixi-auth-token');TOKEN='';location.reload();};
+
+/* ===== GitHub API ===== */
+async function api(method,dir,body){
+  const opts={method,headers:{Authorization:'Bearer '+TOKEN,Accept:'application/vnd.github+json','Content-Type':'application/json'}};
+  if(body)opts.body=JSON.stringify(body);
+  let url=API+dir.split('/').map(encodeURIComponent).join('/');
+  if(method==='GET')url+=(url.includes('?')?'&':'?')+'_t='+Date.now();
+  const r=await fetch(url,{...opts,cache:'no-store'});
+  if(!r.ok){let msg='';try{const j=await r.json();msg=j.message||'';}catch(e){msg=await r.text();}throw new Error('HTTP '+r.status+' '+msg);}
+  return r.status===204?null:await r.json();
+}
+function pathOf(dir){return (path?ROOT+'/'+path:ROOT)+(dir?'/'+dir:'');}
+function sortItems(a){return a.slice().sort((x,y)=>{if(x.type!==y.type)return x.type==='dir'?-1:1;return x.name.localeCompare(y.name,'zh-CN');});}
+function fileIcon(n){const x=n.toLowerCase();if(/\.pdf$/.test(x))return '📕';if(/\.(png|jpg|jpeg|gif|webp|bmp)$/.test(x))return '🖼️';if(/\.(doc|docx)$/.test(x))return '📘';if(/\.(xls|xlsx|csv)$/.test(x))return '📗';return '📄';}
+function fmtSize(b){if(b<1024)return b+' B';if(b<1048576)return (b/1024).toFixed(1)+' KB';if(b<1073741824)return (b/1048576).toFixed(1)+' MB';return (b/1073741824).toFixed(1)+' GB';}
+
+function renderCrumb(){
+  const c=document.getElementById('crumb');
+  let h='<a data-path="">全部文件</a>';let acc='';
+  path.split('/').filter(Boolean).forEach(seg=>{acc+=(acc?'/':'')+seg;h+='<span>›</span><a data-path="'+esc(acc)+'">'+esc(seg)+'</a>';});
+  c.innerHTML=h;
+  c.querySelectorAll('a').forEach(a=>a.onclick=()=>{path=a.dataset.path;load();});
+  document.getElementById('title').textContent=path?path.split('/').pop():'全部文件';
+}
+
+async function load(){
+  clearErr();renderCrumb();
+  const listEl=document.getElementById('list');
+  listEl.innerHTML='<div class="empty">正在加载…</div>';
+  try{
+    let items;try{items=await api('GET',pathOf(''));}catch(e){items=[];}
+    currentItems=sortItems(items.filter(i=>i.name!=='.gitkeep'));
+    document.getElementById('count').textContent='共 '+currentItems.length+' 项';
+    if(!currentItems.length){listEl.innerHTML='<div class="empty">📂 这个文件夹是空的<br><span style="font-size:13px">点上面「新建文件夹」或「上传文件」开始</span></div>';renderTree();return;}
+    let h='<div class="table-head"><div class="c1">名称</div><div class="c2">大小</div><div class="c3">操作</div></div>';
+    currentItems.forEach((it,idx)=>{
+      const isDir=it.type==='dir';
+      const raw=RAW+it.path.split('/').map(encodeURIComponent).join('/');
+      h+='<div class="row"><div class="name"><span class="ico">'+(isDir?'📁':fileIcon(it.name))+'</span><span class="txt">'+esc(it.name)+'</span></div>';
+      h+='<div class="size">'+(isDir?'文件夹':fmtSize(it.size||0))+'</div><div class="acts">';
+      if(isDir)h+='<button class="btn" data-act="open" data-i="'+idx+'">打开</button>';
+      else h+='<a class="btn" href="'+raw+'" target="_blank">下载</a>';
+      h+='<button class="btn" data-act="rename" data-i="'+idx+'">重命名</button>';
+      h+='<button class="btn danger" data-act="del" data-i="'+idx+'">删除</button>';
+      h+='</div></div>';
+    });
+    listEl.innerHTML=h;
+    listEl.querySelectorAll('button[data-act]').forEach(b=>{
+      b.onclick=()=>{const it=currentItems[+b.dataset.i];const a=b.dataset.act;
+        if(a==='open'){path=path?path+'/'+it.name:it.name;load();}
+        else if(a==='rename')renameItem(it);
+        else if(a==='del')deleteItem(it);
+      };
+    });
+    renderTree();
+  }catch(e){listEl.innerHTML='';showErr('读取失败：'+e.message);}
+}
+
+/* ===== 弹窗 ===== */
+function modal(title,bodyHtml,onOk,okLabel='确定'){
+  const root=document.getElementById('modalRoot');
+  root.innerHTML='<div class="modal-mask"><div class="modal"><h3>'+esc(title)+'</h3>'+bodyHtml+
+    '<div class="btns"><button class="btn" id="mCancel">取消</button><button class="btn primary" id="mOk">'+esc(okLabel)+'</button></div></div></div>';
+  document.getElementById('mCancel').onclick=()=>root.innerHTML='';
+  root.querySelector('.modal-mask').onclick=e=>{if(e.target.classList.contains('modal-mask'))root.innerHTML='';};
+  document.getElementById('mOk').onclick=async()=>{const ok=await onOk(root);if(ok!==false)root.innerHTML='';};
+}
+
+function newFolder(){
+  modal('新建文件夹','<label>文件夹名称</label><input id="mName" placeholder="例如：2026年体系文件">',async root=>{
+    const name=root.querySelector('#mName').value.trim();
+    if(!name){toast('请输入文件夹名称');return false;}
+    try{await api('PUT',pathOf(name+'/.gitkeep'),{message:'新建文件夹：'+name,content:'',branch:BRANCH});
+      treeCache=null;toast('文件夹「'+name+'」已创建');load();}
+    catch(e){toast('创建失败：'+e.message);return false;}
+  },'创建');
+  setTimeout(()=>document.getElementById('mName')?.focus(),50);
+}
+
+function renameItem(it){
+  modal('重命名','<label>新名称</label><input id="mName" value="'+esc(it.name)+'">',async root=>{
+    const name=root.querySelector('#mName').value.trim();
+    if(!name||name===it.name){return true;}
+    try{
+      // GitHub 没有重命名 API：先读内容，再写新路径，删旧路径
+      if(it.type==='dir'){
+        const kids=await api('GET',it.path);
+        await api('PUT',pathOf(name+'/.gitkeep'),{message:'重命名文件夹',content:'',branch:BRANCH});
+        for(const k of kids){
+          if(k.type==='file'){
+            const detail=await api('GET',k.path);
+            await api('PUT',pathOf(name+'/'+k.name),{message:'重命名文件夹',content:detail.content||'',branch:BRANCH});
+          }
         }
+        for(const k of kids){await api('DELETE',k.path,{message:'重命名文件夹',sha:k.sha,branch:BRANCH});}
+      }else{
+        const detail=await api('GET',it.path);
+        await api('PUT',pathOf(name),{message:'重命名文件',content:detail.content||'',branch:BRANCH});
+        await api('DELETE',it.path,{message:'重命名文件',sha:it.sha,branch:BRANCH});
       }
+      treeCache=null;toast('已重命名为「'+name+'」');load();
+    }catch(e){toast('重命名失败：'+e.message);return false;}
+  },'保存');
+  setTimeout(()=>document.getElementById('mName')?.select(),50);
+}
 
-      goBtn.addEventListener('click', unlock);
-      pwdEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') unlock(); });
-
-      // 已登录状态直接进后台
-      if (localStorage.getItem('sveltia-cms.user')) {
-        const script = document.createElement('script');
-        script.src = 'https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js';
-        document.body.appendChild(script);
+function deleteItem(it){
+  modal('删除确认','<p style="color:var(--muted);line-height:1.8">确定要删除 <b style="color:var(--ink)">'+esc(it.name)+'</b> 吗？<br>删除后无法恢复。</p>',async()=>{
+    try{
+      if(it.type==='dir'){
+        const kids=await api('GET',it.path);
+        for(const k of kids)await api('DELETE',k.path,{message:'删除文件夹',sha:k.sha,branch:BRANCH});
+      }else{
+        await api('DELETE',it.path,{message:'删除文件',sha:it.sha,branch:BRANCH});
       }
-    </script>
-  </body>
+      treeCache=null;toast('已删除「'+it.name+'」');load();
+    }catch(e){toast('删除失败：'+e.message);return false;}
+  },'确认删除');
+}
+
+/* ===== 上传 ===== */
+async function uploadFiles(files){
+  for(const f of files){
+    try{
+      const prog=document.getElementById('progress');prog.classList.remove('hidden');
+      prog.textContent='正在上传：'+f.name+'（'+(f.size/1024).toFixed(0)+' KB）…';
+      const buf=await f.arrayBuffer();
+      const content=bytesToB64(new Uint8Array(buf));
+      await api('PUT',pathOf(f.name),{message:'上传文件：'+f.name,content,branch:BRANCH});
+      prog.textContent='✓ '+f.name+' 上传成功';
+    }catch(e){toast('上传「'+f.name+'」失败：'+e.message);}
+  }
+  setTimeout(()=>document.getElementById('progress').classList.add('hidden'),2500);
+  load();
+}
+document.getElementById('newFolderBtn').onclick=newFolder;
+document.getElementById('uploadBtn').onclick=()=>document.getElementById('fileInput').click();
+document.getElementById('fileInput').onchange=e=>{uploadFiles(e.target.files);e.target.value='';};
+const dz=document.getElementById('dropzone');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');uploadFiles(e.target.files);});
+
+/* ===== 左侧树 ===== */
+async function buildTree(dir){
+  try{const items=await api('GET',dir);const out=[];
+    for(const it of items){if(it.type==='dir'&&it.name!=='.gitkeep')out.push({name:it.name,path:it.path.substring(ROOT.length+1),children:await buildTree(it.path)});}
+    return out.sort((a,b)=>a.name.localeCompare(b.name,'zh-CN'));
+  }catch(e){return [];}
+}
+function renderTreeItems(nodes,container){
+  nodes.forEach(n=>{
+    const item=document.createElement('div');item.className='tree-item'+(path===n.path?' active':'');
+    const hasKids=n.children&&n.children.length;
+    item.innerHTML='<span class="arrow">'+(hasKids?'▶':'·')+'</span><span class="ico">📁</span><span>'+esc(n.name)+'</span>';
+    item.onclick=()=>{path=n.path;load();};
+    const arrow=item.querySelector('.arrow');
+    if(hasKids){const kids=document.createElement('div');kids.className='tree-children hidden';renderTreeItems(n.children,kids);item.after(kids);
+      arrow.onclick=e=>{e.stopPropagation();kids.classList.toggle('hidden');arrow.classList.toggle('open');};}
+    container.appendChild(item);
+  });
+}
+async function renderTree(){
+  const el=document.getElementById('tree');
+  if(!treeCache){el.innerHTML='<div style="padding:10px;color:var(--muted);font-size:13px">加载文件夹…</div>';treeCache=await buildTree(ROOT);}
+  el.innerHTML='';
+  const root=document.createElement('div');root.className='tree-item'+(path===''?' active':'');
+  root.innerHTML='<span class="arrow">·</span><span class="ico">🏠</span><span>全部文件</span>';
+  root.onclick=()=>{path='';load();};el.appendChild(root);
+  renderTreeItems(treeCache,el);
+  const active=el.querySelector('.tree-item.active');
+  if(active&&active!==root){let p=active.parentElement;while(p&&p.classList&&p.classList.contains('tree-children')){p.classList.remove('hidden');const prev=p.previousElementSibling;if(prev)prev.querySelector('.arrow')?.classList.add('open');p=p.parentElement;}}
+}
+
+/* 自动登录：本机浏览器记住令牌 */
+if(localStorage.getItem('tixi-auth-token')){
+  TOKEN=localStorage.getItem('tixi-auth-token');
+  document.getElementById('loginPage').classList.add('hidden');
+  document.getElementById('adminPage').classList.remove('hidden');
+  load();
+}
+</script>
+</body>
 </html>
