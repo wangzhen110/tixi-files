@@ -58,30 +58,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn-ghost:hover{border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.05)}
 .btn .ic{width:17px;height:17px}
 
-/* 产品预览窗口 */
-.visual{position:relative;display:flex;align-items:center;justify-content:center;perspective:1200px}
-.pwin{width:100%;max-width:520px;background:#fff;border:1px solid #B9CCDB;border-radius:6px;box-shadow:0 28px 60px rgba(0,0,0,.38),0 0 0 1px rgba(22,184,152,.14);overflow:hidden;color:var(--ink);transform:rotateY(-6deg) rotateX(2deg);transform-style:preserve-3d}
-.pw-bar{height:38px;background:#EEF2F6;border-bottom:1px solid #D6DEE7;display:flex;align-items:center;gap:6px;padding:0 13px}
-.pw-dots{display:flex;gap:5px}
-.pw-dots i{width:8px;height:8px;border-radius:50%;background:#C4CFDA;display:block}
-.pw-dots i:first-child{background:#16B898}
-.pw-url{flex:1;height:23px;margin-left:12px;background:#fff;border:1px solid #D6DEE7;border-radius:3px;display:flex;align-items:center;padding:0 9px;font-size:11px;color:#8494A5;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.pw-body{display:flex;height:262px}
-.pw-side{width:150px;flex-shrink:0;border-right:1px solid #E6ECF1;background:#F8FAFC;padding:12px 9px}
-.pw-cap{font-size:10px;color:#94A3B8;letter-spacing:1px;font-weight:600;padding:0 7px 9px}
-.pw-t{display:flex;align-items:center;gap:6px;padding:6px 7px;font-size:12px;color:#475569;border-radius:3px;white-space:nowrap;overflow:hidden}
-.pw-t.on{background:#E8F0F7;color:var(--steel);font-weight:600}
-.pw-t .ic{width:14px;height:14px;color:var(--steel);flex-shrink:0}
-.pw-t.sub{padding-left:20px;color:#64748B}
-.pw-t .dot{width:5px;height:5px;border-radius:50%;background:#16B898;flex-shrink:0}
-.pw-main{flex:1;min-width:0;padding:12px 14px}
-.pw-row{display:flex;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid #EEF2F5;font-size:12px}
-.pw-row:last-child{border-bottom:0}
-.pw-row .ic{width:15px;height:15px;color:var(--steel);flex-shrink:0}
-.pw-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#334155}
-.pw-row .sz{color:#94A3B8;font-size:10px;font-variant-numeric:tabular-nums;flex-shrink:0}
-.pw-row .tag{font-size:10px;color:var(--green-dim);background:#EAF8F4;border:1px solid #D3F0E8;border-radius:2px;padding:1px 5px;flex-shrink:0}
-.pw-loading{padding:30px 0;text-align:center;color:#94A3B8;font-size:12px}
+/* 流体光标图：双层错位缓慢飘动 */
+.visual{position:relative;width:100%;display:flex;align-items:center;justify-content:center}
+.flowwrap{position:relative;width:100%;max-width:560px;aspect-ratio:3/2;overflow:hidden;isolation:isolate}
+.flowwrap img{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;will-change:transform}
+.flowwrap .f1{animation:flowDrift 26s ease-in-out infinite alternate}
+.flowwrap .f2{opacity:.38;mix-blend-mode:screen;filter:hue-rotate(12deg) saturate(1.25);animation:flowDrift2 34s ease-in-out infinite alternate}
+@keyframes flowDrift{0%{transform:scale(1) translate(0,0)}50%{transform:scale(1.07) translate(-1.5%,1%)}100%{transform:scale(1.02) translate(1%,-1.5%)}}
+@keyframes flowDrift2{0%{transform:scale(1.05) translate(1%,-1%) rotate(.4deg)}50%{transform:scale(1.12) translate(-1.5%,1.5%) rotate(-.3deg)}100%{transform:scale(1.03) translate(1.5%,1%) rotate(.2deg)}}
 
 /* 数据条 */
 .stats{background:#102941;border-bottom:1px solid rgba(255,255,255,.06)}
@@ -139,8 +123,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media(max-width:900px){
   .hero-in{grid-template-columns:1fr;gap:20px}
   .visual{order:2;margin-top:8px}
-  .pwin{transform:none;max-width:100%}
-  .pw-body{height:230px}
+  .flowwrap{max-width:100%}
   .cards{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:720px){
@@ -160,12 +143,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   .btn{height:46px;padding:0 17px;font-size:14px}
   .cta .btn{flex:1 1 100%}
   .visual{margin-top:10px}
-  .pw-side{width:104px;padding:9px 6px}
-  .pw-body{height:200px}
-  .pw-main{padding:9px 10px}
-  .pw-url{font-size:9px;margin-left:6px}
-  .pw-row{padding:9px 0}
-  .pw-row .nm{font-size:11px}
+  .flowwrap img{inset:-12%;width:124%;height:124%}
   .stats-in{grid-template-columns:repeat(2,1fr);padding:0 14px}
   .stat{padding:19px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
   .stat:nth-child(2n){border-right:0}
@@ -229,21 +207,9 @@ button{font:inherit;color:inherit;cursor:pointer}
       </div>
     </div>
     <div class="visual">
-      <div class="pwin">
-        <div class="pw-bar">
-          <span class="pw-dots"><i></i><i></i><i></i></span>
-          <span class="pw-url">wangzhen110.github.io/tixi-files/browse.html</span>
-        </div>
-        <div class="pw-body">
-          <div class="pw-side">
-            <div class="pw-cap">归档目录</div>
-            <div id="pwTree"><div class="pw-loading">读取中…</div></div>
-          </div>
-          <div class="pw-main">
-            <div class="pw-cap">全部文件</div>
-            <div id="pwList"><div class="pw-loading">读取中…</div></div>
-          </div>
-        </div>
+      <div class="flowwrap" aria-hidden="true">
+        <img class="f1" src="assets/flow-hero.webp" alt="">
+        <img class="f2" src="assets/flow-hero.webp" alt="">
       </div>
     </div>
   </div>
@@ -316,19 +282,17 @@ function count(n,el,suffix){
 }
 
 async function loadAll(){
-  const treeBox=$('pwTree'),listBox=$('pwList'),dirBox=$('dirs');
+  const dirBox=$('dirs');
   try{
     let files=0,dirs=0,depth=0;
-    const roots=[],rootFiles=[];
+    const roots=[];
     async function walk(url,level){
       const r=await fetch(url,{headers:{'Accept':'application/vnd.github+json'}});
-      if(!r.ok)return [];
+      if(!r.ok)return;
       const items=await r.json();
       for(const it of items){
-        if(it.type==='file'){
-          files++;
-          if(level===0)rootFiles.push(it);
-        }else if(it.type==='dir'){
+        if(it.type==='file')files++;
+        else if(it.type==='dir'){
           dirs++;
           depth=Math.max(depth,level+1);
           if(level===0){
@@ -339,39 +303,16 @@ async function loadAll(){
           await walk(it.url,level+1);
         }
       }
-      return items;
     }
     await walk(REPO+'files',0);
     count(files,$('sFiles'));
     count(dirs,$('sDirs'));
     count(depth,$('sDepth'),'级');
 
-    // 预览窗口：左侧目录树
-    let th='<div class="pw-t on">'+ico('i-folder')+'全部文件</div>';
-    roots.forEach(d=>th+='<div class="pw-t sub"><span class="dot"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(d.name)+'</span></div>');
-    treeBox.innerHTML=th;
-
-    // 预览窗口：右侧文件列表
-    let lh='';
-    const shown=rootFiles.slice(0,4);
-    shown.forEach(f=>{
-      const img=/\.(png|jpe?g|gif|webp|bmp)$/i.test(f.name);
-      const sz=f.size<1048576?Math.max(1,Math.round(f.size/1024))+' KB':(f.size/1048576).toFixed(1)+' MB';
-      lh+='<div class="pw-row">'+ico(img?'i-img':'i-file')+'<span class="nm">'+esc(f.name)+'</span><span class="sz">'+sz+'</span><span class="tag">预览</span></div>';
-    });
-    if(!shown.length&&roots.length){
-      roots.slice(0,3).forEach(d=>lh+='<div class="pw-row">'+ico('i-folder')+'<span class="nm">'+esc(d.name)+'</span><span class="tag">'+d.count+' 项</span></div>');
-    }
-    if(!lh)lh='<div class="pw-loading">暂无文件</div>';
-    listBox.innerHTML=lh;
-
-    // 目录区
     if(!roots.length){dirBox.innerHTML='<div class="dir-empty">归档目录为空，登录管理后台即可新建。</div>';return;}
     dirBox.innerHTML=roots.map(d=>'<a class="dir-row" href="browse.html?path='+encodeURIComponent(d.path)+'">'+ico('i-folder')+'<span class="nm">'+esc(d.name)+'</span><span class="cnt">'+d.count+' 项</span><span class="go">'+ico('i-arrow')+'</span></a>').join('');
   }catch(e){
     $('sFiles').textContent='—';$('sDirs').textContent='—';$('sDepth').textContent='—';
-    treeBox.innerHTML='<div class="pw-loading">读取失败</div>';
-    listBox.innerHTML='<div class="pw-loading">读取失败</div>';
     dirBox.innerHTML='<div class="dir-empty">目录读取失败，请直接进入文件库查看。</div>';
   }
 }
