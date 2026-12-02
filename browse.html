@@ -146,19 +146,23 @@ button,input{font:inherit;color:inherit}
 .err{background:#FDF2F0;border:1px solid #E9B7B2;color:var(--danger);padding:9px 12px;border-radius:2px;margin-bottom:10px;font-size:12px}
 .loading{padding:32px 16px;text-align:center;color:var(--win-muted);font-size:13px}
 
-/* 预览 */
-.viewer{margin-top:14px;border:1px solid var(--win-line);border-radius:2px;background:var(--surface);overflow:hidden}
-.viewer-hd{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--win-line)}
+/* 预览弹窗 */
+body.pv-open{overflow:hidden}
+.viewer{position:fixed;inset:0;z-index:120;background:rgba(15,28,44,.56);display:none;align-items:center;justify-content:center;padding:3vh 3vw}
+.viewer:not(:empty){display:flex}
+.pv{width:min(1120px,94vw);max-height:94vh;background:#fff;border:1px solid var(--win-line);box-shadow:0 26px 70px rgba(0,0,0,.32);display:flex;flex-direction:column;overflow:hidden}
+.viewer-hd{height:42px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--win-line);background:#fff}
 .viewer-hd .t{flex:1;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;min-width:0}
 .viewer-hd .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.viewer-hd .btn{height:26px;padding:0 10px;border:1px solid var(--win-line);border-radius:2px;background:#fff;
-  color:var(--win-ink);font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
-.viewer-hd .btn:hover{background:var(--win-sel);border-color:#BBD6F0;color:var(--win-blue)}
-.viewer-hd .btn .ic{width:13px;height:13px}
-.viewer-bd{padding:16px;background:#FAFBFC}
-.viewer-bd img{max-width:100%;height:auto;display:block;margin:0 auto;border:1px solid var(--line-soft)}
-.viewer-bd iframe{width:100%;height:72vh;border:1px solid var(--line-soft);display:block;background:#fff}
-.viewer-bd pre{margin:0;white-space:pre-wrap;word-break:break-all;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#fff;border:1px solid var(--line-soft);padding:14px;max-height:70vh;overflow:auto}
+.viewer-hd .btn,.viewer-hd .pv-x{height:26px;padding:0 10px;border:1px solid var(--win-line);border-radius:2px;background:#fff;
+  color:var(--win-ink);font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.viewer-hd .btn:hover,.viewer-hd .pv-x:hover{background:var(--win-sel);border-color:#BBD6F0;color:var(--win-blue)}
+.viewer-hd .btn .ic,.viewer-hd .pv-x .ic{width:13px;height:13px}
+.viewer-hd .pv-x{width:28px;padding:0;justify-content:center}
+.viewer-bd{flex:1;min-height:0;overflow:auto;background:#FAFBFC;padding:14px}
+.viewer-bd img{max-width:100%;max-height:calc(94vh - 74px);height:auto;display:block;margin:0 auto;object-fit:contain;border:1px solid var(--line-soft)}
+.viewer-bd iframe{width:100%;height:calc(94vh - 100px);min-height:320px;border:1px solid var(--line-soft);display:block;background:#fff}
+.viewer-bd pre{margin:0;white-space:pre-wrap;word-break:break-all;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#fff;border:1px solid var(--line-soft);padding:14px;max-height:calc(94vh - 74px);overflow:auto}
 .viewer-tip{color:var(--muted);font-size:14px;margin:0;padding:32px 12px;text-align:center}
 .fallback{margin-top:10px;padding:9px 12px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:4px;font-size:13px;color:#8A6116;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .fallback a{color:#8A6116;font-weight:600}
@@ -194,8 +198,11 @@ button,input{font:inherit;color:inherit}
   .grid.sm .thumb{height:64px}
   .grid.md .thumb{height:100px}
   .grid.lg .thumb{height:190px}
+  .viewer{padding:0}
+  .pv{width:100vw;height:100vh;height:100dvh;max-height:none;border:0}
   .viewer-bd{padding:8px}
-  .viewer-bd iframe{height:60vh}
+  .viewer-bd iframe{height:calc(100dvh - 60px);min-height:0}
+  .viewer-bd img,.viewer-bd pre{max-height:calc(100dvh - 60px)}
 }
 
 /* 空闲返回提示 */
@@ -223,6 +230,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   <symbol id="i-setting" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.5M12 19v2.5M4.3 4.3l1.8 1.8M17.9 17.9l1.8 1.8M2.5 12H5M19 12h2.5M4.3 19.7l1.8-1.8M17.9 6.1l1.8-1.8"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
@@ -380,7 +388,7 @@ function renderCrumb(){
     h+='<span class="sep">'+ico('i-right')+'</span><a data-path="'+esc(acc)+'">'+esc(seg)+'</a>';
   });
   c.innerHTML=h;
-  c.querySelectorAll('a').forEach(a=>a.onclick=()=>{path=a.dataset.path;document.getElementById('viewer').innerHTML='';closeDrawer();load();});
+  c.querySelectorAll('a').forEach(a=>a.onclick=()=>{path=a.dataset.path;closePreview();closeDrawer();load();});
 }
 
 const SORT_ARROW=k=>'<span class="ar">'+(sort.key===k?(sort.dir===1?'▲':'▼'):'▲')+'</span>';
@@ -495,7 +503,16 @@ async function load(){
     showErr('无法读取文件：'+e.message+'。请稍后重试，或联系管理员。');
   }
 }
-function enterDir(name){path=path?path+'/'+name:name;document.getElementById('viewer').innerHTML='';closeDrawer();load();}
+function enterDir(name){path=path?path+'/'+name:name;closePreview();closeDrawer();load();}
+
+/* 预览弹窗关闭：遮罩 / 关闭按钮 / Esc */
+function closePreview(){
+  const v=document.getElementById('viewer');
+  if(!v)return;
+  v.innerHTML='';
+  document.body.classList.remove('pv-open');
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('#viewer .pv'))closePreview();});
 
 /* 预览：图片 / PDF / Office / 文本，其余明确提示下载 */
 function openFile(name,url){
@@ -515,14 +532,19 @@ function openFile(name,url){
     body='<p class="viewer-tip">「'+esc(name)+'」暂不支持在线预览，请点右上角「下载」打开文件。</p>';
   }
   const v=document.getElementById('viewer');
-  v.innerHTML='<div class="viewer"><div class="viewer-hd"><div class="t">'+ico('i-file')+'<span>'+esc(name)+'</span></div>'+
-    '<a class="btn" href="'+url+'" download="'+esc(name)+'">'+ico('i-download')+'下载</a></div><div class="viewer-bd">'+body+'</div></div>';
+  v.innerHTML='<div class="viewer"><div class="pv">'
+    +'<div class="viewer-hd"><div class="t">'+ico('i-file')+'<span>'+esc(name)+'</span></div>'
+    +'<a class="btn" href="'+url+'" download="'+esc(name)+'">'+ico('i-download')+'下载</a>'
+    +'<button type="button" class="pv-x" title="关闭 (Esc)">'+ico('i-close')+'</button></div>'
+    +'<div class="viewer-bd">'+body+'</div></div></div>';
+  document.body.classList.add('pv-open');
+  v.querySelector('.viewer').onclick=e=>{if(e.target.classList.contains('viewer'))closePreview();};
+  v.querySelector('.pv-x').onclick=closePreview;
   if(kind==='text'){
     fetch(url).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
       .then(t=>{const el=document.getElementById('txtBody');if(el)el.textContent=t.slice(0,200000);})
       .catch(()=>{const el=document.getElementById('txtBody');if(el)el.textContent='文本读取失败，请下载后查看。';});
   }
-  v.scrollIntoView({behavior:'smooth',block:'start'});
   v.querySelectorAll('a[download]').forEach(a=>{a.onclick=e=>{e.preventDefault();downloadUrl(a.href,name);};});
 }
 
@@ -530,9 +552,9 @@ function openFile(name,url){
 document.getElementById('navUp').onclick=()=>{
   const i=path.lastIndexOf('/');
   path=i<0?'':path.slice(0,i);
-  document.getElementById('viewer').innerHTML='';load();
+  closePreview();load();
 };
-document.getElementById('navRefresh').onclick=()=>{document.getElementById('viewer').innerHTML='';load();};
+document.getElementById('navRefresh').onclick=()=>{closePreview();load();};
 
 /* 视图切换 */
 document.querySelectorAll('.vbtn').forEach(b=>b.onclick=()=>{
@@ -560,7 +582,7 @@ function renderTreeItems(nodes,container){
     const item=document.createElement('div');item.className='tree-item'+(path===n.path?' active':'');
     const hasKids=n.children&&n.children.length;
     item.innerHTML='<span class="tw">'+(hasKids?ico('i-right','ar'):'')+'</span>'+ico('i-folder','fld')+'<span class="tx">'+esc(n.name)+'</span>';
-    item.onclick=()=>{path=n.path;document.getElementById('viewer').innerHTML='';closeDrawer();load();};
+    item.onclick=()=>{path=n.path;closePreview();closeDrawer();load();};
     container.appendChild(item);
     const arrow=item.querySelector('.ar');
     if(hasKids){
@@ -576,7 +598,7 @@ function renderTree(){
   el.innerHTML='';
   const root=document.createElement('div');root.className='tree-item'+(path===''?' active':'');
   root.innerHTML='<span class="tw"></span>'+ico('i-home','fld')+'<span class="tx">全部文件</span>';
-  root.onclick=()=>{path='';document.getElementById('viewer').innerHTML='';closeDrawer();load();};
+  root.onclick=()=>{path='';closePreview();closeDrawer();load();};
   el.appendChild(root);
   renderTreeItems(buildTreeNodes(),el);
   const active=el.querySelector('.tree-item.active');
