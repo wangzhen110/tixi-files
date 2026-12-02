@@ -201,6 +201,10 @@ button,input{font:inherit;color:inherit}
   .op{width:auto;margin-left:auto;flex-wrap:nowrap}
   .toast{bottom:82px}
 }
+/* 禁用右键菜单 / 手机长按菜单（输入框除外） */
+html{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+img,a{-webkit-user-drag:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -284,6 +288,8 @@ button,input{font:inherit;color:inherit}
 <div id="toastRoot"></div>
 
 <script>
+/* 全站禁用右键菜单：PC 右键 + 手机长按触发的 contextmenu */
+document.addEventListener('contextmenu',e=>e.preventDefault(),true);
 /* 密码解锁 */
 const PAYLOAD = {"v":1,"s":"mbKfvKhx14+D8egw5wCb7Q==","i":"JJ3fizmj0M60pfpr","d":"qTdld+kZcZPKv7YJCGibWsuv4W/Jig6o7mn1UwRgTFilH+nrLRRcpGPZ7V3Bos6tbUzEcOsK0I4Q8eIVlpnoPWwtLhKKHTmM9DKueK+A/s9IcNrBvh498oC2A/h7WwOzqBwRqv11ywYc68qfhfD+zywRRDDh+ZiYqdxK/B7i7So=","it":600000};
 const REPO='wangzhen110/tixi-files', ROOT='files', BRANCH='main';

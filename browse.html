@@ -208,6 +208,10 @@ button,input{font:inherit;color:inherit}
 .idle-tip .stay{height:30px;padding:0 12px;border:1px solid var(--brand);border-radius:4px;background:var(--brand);color:#fff;font-size:13px;white-space:nowrap}
 .idle-tip .stay:hover{background:var(--brand-dark)}
 @media(max-width:720px){.idle-tip{bottom:16px;font-size:12px;padding:9px 10px 9px 12px;gap:8px}}
+/* 禁用右键菜单 / 手机长按菜单（输入框除外） */
+html{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+img,a{-webkit-user-drag:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -271,6 +275,8 @@ button,input{font:inherit;color:inherit}
 </div>
 
 <script>
+/* 全站禁用右键菜单：PC 右键 + 手机长按触发的 contextmenu */
+document.addEventListener('contextmenu',e=>e.preventDefault(),true);
 const API='https://api.github.com/repos/wangzhen110/tixi-files/contents/';
 const RAW='https://raw.githubusercontent.com/wangzhen110/tixi-files/main/';
 const ROOT='files';
