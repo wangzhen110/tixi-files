@@ -601,8 +601,16 @@ document.addEventListener('contextmenu',e=>{
   if(img){e.preventDefault();showPvMenu(e,img);}
   else hidePvMenu();
 },true);
+// 点图片以外任意位置关闭预览：按实际命中的 DOM 判断，放大后图片超视口也准确
 document.addEventListener('pointerdown',e=>{
-  if(!e.target.closest('#pvMenu'))hidePvMenu();
+  const t=e.target;
+  if(t.closest&&t.closest('#pvMenu'))return;   // 菜单内不关
+  hidePvMenu();
+  if(e.button!==0)return;                      // 右键只关菜单，不关图片
+  const pv=document.querySelector('#viewer .pv-img');
+  if(!pv)return;                               // 非图片预览（PDF/文本）不适用
+  const onImg=t.closest&&t.closest('#viewer .pv-img .viewer-bd img');
+  if(!onImg)closePreview();
 },true);
 
 /* 悬浮窗图片：滚轮以光标为中心缩放，放大后拖动平移，双击还原 */
