@@ -161,8 +161,11 @@ button,input{font:inherit;color:inherit}
 .viewer-hd .btn:hover,.viewer-hd .pv-x:hover{background:var(--win-sel);border-color:#BBD6F0;color:var(--win-blue)}
 .viewer-hd .btn .ic,.viewer-hd .pv-x .ic{width:13px;height:13px}
 .viewer-hd .pv-x{width:28px;padding:0;justify-content:center}
+.viewer-hd .pv-zoom{font-size:11px;color:var(--win-muted);font-variant-numeric:tabular-nums;min-width:38px;text-align:right;flex-shrink:0}
 .viewer-bd{flex:1;min-height:0;overflow:auto;background:#FAFBFC;padding:14px}
-.viewer-bd img{max-width:100%;max-height:calc(78vh - 74px);height:auto;display:block;margin:0 auto;object-fit:contain;border:1px solid var(--line-soft)}
+.viewer-bd img{max-width:100%;max-height:calc(78vh - 74px);height:auto;display:block;margin:0 auto;object-fit:contain;border:1px solid var(--line-soft);
+  user-select:none;-webkit-user-select:none}
+.viewer-bd.zoomed img{cursor:move}
 .viewer-bd iframe{width:100%;height:calc(78vh - 100px);min-height:260px;border:1px solid var(--line-soft);display:block;background:#fff}
 .viewer-bd pre{margin:0;white-space:pre-wrap;word-break:break-all;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#fff;border:1px solid var(--line-soft);padding:14px;max-height:calc(78vh - 74px);overflow:auto}
 .viewer-tip{color:var(--muted);font-size:14px;margin:0;padding:32px 12px;text-align:center}
@@ -526,9 +529,48 @@ document.addEventListener('pointercancel',()=>{pvDrag=null;});
 function closePreview(){
   const v=document.getElementById('viewer');
   if(!v)return;
-  v.innerHTML='';pvDrag=null;
+  v.innerHTML='';pvDrag=null;imgPan=null;
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('#viewer .pv'))closePreview();});
+
+/* 悬浮窗图片：滚轮以光标为中心缩放，放大后拖动平移，双击还原 */
+let imgPan=null;
+function setupImgZoom(v){
+  const bd=v.querySelector('.viewer-bd'),img=bd.querySelector('img'),label=v.querySelector('.pv-zoom');
+  if(!img)return;
+  let s=1,tx=0,ty=0;
+  img.style.transformOrigin='0 0';
+  const apply=()=>{
+    img.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
+    label.textContent=Math.round(s*100)+'%';
+    bd.classList.toggle('zoomed',s>1);
+  };
+  bd.addEventListener('wheel',e=>{
+    e.preventDefault();                       // 滚轮只缩放图片，不滚背景
+    const r=img.getBoundingClientRect();
+    const s2=Math.max(0.4,Math.min(8,s*(e.deltaY<0?1.12:1/1.12)));
+    if(s2===s)return;
+    tx+=(e.clientX-r.left)*(1-s2/s);
+    ty+=(e.clientY-r.top)*(1-s2/s);
+    s=s2;
+    if(Math.abs(s-1)<0.01){s=1;tx=0;ty=0;}
+    apply();
+  },{passive:false});
+  img.addEventListener('dblclick',e=>{e.preventDefault();s=1;tx=0;ty=0;apply();});
+  img.addEventListener('pointerdown',e=>{
+    if(s<=1)return;
+    imgPan={px:e.clientX,py:e.clientY,get tx(){return tx;},get ty(){return ty;},set:(x,y)=>{tx=x;ty=y;apply();}};
+    try{img.setPointerCapture(e.pointerId);}catch(err){}
+    e.preventDefault();
+  });
+  img.addEventListener('pointermove',e=>{
+    if(!imgPan)return;
+    imgPan.set(imgPan.tx+e.clientX-imgPan.px,imgPan.ty+e.clientY-imgPan.py);
+    imgPan.px=e.clientX;imgPan.py=e.clientY;
+  });
+  img.addEventListener('pointerup',()=>{imgPan=null;});
+  img.addEventListener('pointercancel',()=>{imgPan=null;});
+}
 
 /* 预览：图片 / PDF / Office / 文本，其余明确提示下载 */
 function openFile(name,url){
@@ -550,10 +592,12 @@ function openFile(name,url){
   const v=document.getElementById('viewer');
   v.innerHTML='<div class="viewer"><div class="pv">'
     +'<div class="viewer-hd"><div class="t">'+ico('i-file')+'<span>'+esc(name)+'</span></div>'
+    +(kind==='image'?'<span class="pv-zoom" title="滚轮缩放 · 双击还原">100%</span>':'')
     +'<a class="btn" href="'+url+'" download="'+esc(name)+'">'+ico('i-download')+'下载</a>'
     +'<button type="button" class="pv-x" title="关闭 (Esc)">'+ico('i-close')+'</button></div>'
     +'<div class="viewer-bd">'+body+'</div></div></div>';
   v.querySelector('.pv-x').onclick=closePreview;
+  if(kind==='image')setupImgZoom(v);
   if(kind==='text'){
     fetch(url).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
       .then(t=>{const el=document.getElementById('txtBody');if(el)el.textContent=t.slice(0,200000);})
