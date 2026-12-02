@@ -168,6 +168,16 @@ button,input{font:inherit;color:inherit}
 .viewer-bd.zoomed img{cursor:move}
 .viewer-bd iframe{width:100%;height:calc(78vh - 100px);min-height:260px;border:1px solid var(--line-soft);display:block;background:#fff}
 .viewer-bd pre{margin:0;white-space:pre-wrap;word-break:break-all;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#fff;border:1px solid var(--line-soft);padding:14px;max-height:calc(78vh - 74px);overflow:auto}
+/* 图片：纯悬浮，无面板无边框，放大不被裁切 */
+.pv.pv-img{width:max-content;max-width:92vw;max-height:none;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.pv.pv-img .viewer-bd{background:transparent;padding:0;overflow:visible}
+.pv.pv-img .viewer-bd img{max-width:min(600px,92vw);max-height:78vh;border:0;box-shadow:0 20px 56px rgba(15,28,44,.42)}
+.pv.pv-img .viewer-hd{position:absolute;left:0;top:-40px;z-index:5;height:30px;padding:0 4px 0 10px;border:0;border-radius:15px;
+  background:rgba(24,34,48,.82);backdrop-filter:blur(6px);gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.pv.pv-img .viewer-hd .t{color:#fff;font-size:12px}
+.pv.pv-img .viewer-hd .pv-zoom{color:#C9D6E2}
+.pv.pv-img .viewer-hd .btn,.pv.pv-img .viewer-hd .pv-x{height:24px;border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff}
+.pv.pv-img .viewer-hd .btn:hover,.pv.pv-img .viewer-hd .pv-x:hover{background:rgba(255,255,255,.24);color:#fff;border-color:rgba(255,255,255,.5)}
 .viewer-tip{color:var(--muted);font-size:14px;margin:0;padding:32px 12px;text-align:center}
 .fallback{margin-top:10px;padding:9px 12px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:4px;font-size:13px;color:#8A6116;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .fallback a{color:#8A6116;font-weight:600}
@@ -590,7 +600,7 @@ function openFile(name,url){
     body='<p class="viewer-tip">「'+esc(name)+'」暂不支持在线预览，请点右上角「下载」打开文件。</p>';
   }
   const v=document.getElementById('viewer');
-  v.innerHTML='<div class="viewer"><div class="pv">'
+  v.innerHTML='<div class="viewer"><div class="pv'+(kind==='image'?' pv-img':'')+'">'
     +'<div class="viewer-hd"><div class="t">'+ico('i-file')+'<span>'+esc(name)+'</span></div>'
     +(kind==='image'?'<span class="pv-zoom" title="滚轮缩放 · 双击还原">100%</span>':'')
     +'<a class="btn" href="'+url+'" download="'+esc(name)+'">'+ico('i-download')+'下载</a>'
