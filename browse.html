@@ -146,12 +146,14 @@ button,input{font:inherit;color:inherit}
 .err{background:#FDF2F0;border:1px solid #E9B7B2;color:var(--danger);padding:9px 12px;border-radius:2px;margin-bottom:10px;font-size:12px}
 .loading{padding:32px 16px;text-align:center;color:var(--win-muted);font-size:13px}
 
-/* 预览弹窗 */
-body.pv-open{overflow:hidden}
-.viewer{position:fixed;inset:0;z-index:120;background:rgba(15,28,44,.56);display:none;align-items:center;justify-content:center;padding:3vh 3vw}
-.viewer:not(:empty){display:flex}
-.pv{width:min(1120px,94vw);max-height:94vh;background:#fff;border:1px solid var(--win-line);box-shadow:0 26px 70px rgba(0,0,0,.32);display:flex;flex-direction:column;overflow:hidden}
-.viewer-hd{height:42px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--win-line);background:#fff}
+/* 预览悬浮窗：不遮罩、不占布局、可拖动 */
+.viewer{position:fixed;inset:0;z-index:120;pointer-events:none;display:none}
+.viewer:not(:empty){display:block}
+.pv{position:absolute;left:50%;top:10vh;transform:translateX(-50%);width:min(600px,92vw);max-height:78vh;
+  background:#fff;border:1px solid var(--win-line);border-radius:2px;box-shadow:0 18px 48px rgba(15,28,44,.28);
+  display:flex;flex-direction:column;overflow:hidden;pointer-events:auto}
+.viewer-hd{height:42px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--win-line);
+  background:#F9FAFB;cursor:move;user-select:none;-webkit-user-select:none}
 .viewer-hd .t{flex:1;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;min-width:0}
 .viewer-hd .t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .viewer-hd .btn,.viewer-hd .pv-x{height:26px;padding:0 10px;border:1px solid var(--win-line);border-radius:2px;background:#fff;
@@ -160,9 +162,9 @@ body.pv-open{overflow:hidden}
 .viewer-hd .btn .ic,.viewer-hd .pv-x .ic{width:13px;height:13px}
 .viewer-hd .pv-x{width:28px;padding:0;justify-content:center}
 .viewer-bd{flex:1;min-height:0;overflow:auto;background:#FAFBFC;padding:14px}
-.viewer-bd img{max-width:100%;max-height:calc(94vh - 74px);height:auto;display:block;margin:0 auto;object-fit:contain;border:1px solid var(--line-soft)}
-.viewer-bd iframe{width:100%;height:calc(94vh - 100px);min-height:320px;border:1px solid var(--line-soft);display:block;background:#fff}
-.viewer-bd pre{margin:0;white-space:pre-wrap;word-break:break-all;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#fff;border:1px solid var(--line-soft);padding:14px;max-height:calc(94vh - 74px);overflow:auto}
+.viewer-bd img{max-width:100%;max-height:calc(78vh - 74px);height:auto;display:block;margin:0 auto;object-fit:contain;border:1px solid var(--line-soft)}
+.viewer-bd iframe{width:100%;height:calc(78vh - 100px);min-height:260px;border:1px solid var(--line-soft);display:block;background:#fff}
+.viewer-bd pre{margin:0;white-space:pre-wrap;word-break:break-all;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#fff;border:1px solid var(--line-soft);padding:14px;max-height:calc(78vh - 74px);overflow:auto}
 .viewer-tip{color:var(--muted);font-size:14px;margin:0;padding:32px 12px;text-align:center}
 .fallback{margin-top:10px;padding:9px 12px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:4px;font-size:13px;color:#8A6116;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .fallback a{color:#8A6116;font-weight:600}
@@ -198,11 +200,9 @@ body.pv-open{overflow:hidden}
   .grid.sm .thumb{height:64px}
   .grid.md .thumb{height:100px}
   .grid.lg .thumb{height:190px}
-  .viewer{padding:0}
-  .pv{width:100vw;height:100vh;height:100dvh;max-height:none;border:0}
   .viewer-bd{padding:8px}
-  .viewer-bd iframe{height:calc(100dvh - 60px);min-height:0}
-  .viewer-bd img,.viewer-bd pre{max-height:calc(100dvh - 60px)}
+  .viewer-bd iframe{height:calc(78vh - 100px);min-height:240px}
+  .viewer-bd img,.viewer-bd pre{max-height:calc(78vh - 74px)}
 }
 
 /* 空闲返回提示 */
@@ -505,12 +505,28 @@ async function load(){
 }
 function enterDir(name){path=path?path+'/'+name:name;closePreview();closeDrawer();load();}
 
-/* 预览弹窗关闭：遮罩 / 关闭按钮 / Esc */
+/* 预览悬浮窗：拖动标题栏移动；关闭按钮 / Esc 关闭；背景页面仍可操作 */
+let pvDrag=null;
+document.addEventListener('pointerdown',e=>{
+  const hd=e.target.closest('#viewer .viewer-hd');
+  if(!hd||e.target.closest('button,a'))return;
+  const pv=hd.closest('.pv'),r=pv.getBoundingClientRect();
+  pvDrag={pv,dx:e.clientX-r.left,dy:e.clientY-r.top};
+  pv.style.transform='none';pv.style.left=r.left+'px';pv.style.top=r.top+'px';
+  e.preventDefault();
+});
+document.addEventListener('pointermove',e=>{
+  if(!pvDrag)return;
+  const {pv,dx,dy}=pvDrag;
+  pv.style.left=Math.max(0,Math.min(innerWidth-pv.offsetWidth,e.clientX-dx))+'px';
+  pv.style.top=Math.max(0,Math.min(innerHeight-pv.offsetHeight,e.clientY-dy))+'px';
+});
+document.addEventListener('pointerup',()=>{pvDrag=null;});
+document.addEventListener('pointercancel',()=>{pvDrag=null;});
 function closePreview(){
   const v=document.getElementById('viewer');
   if(!v)return;
-  v.innerHTML='';
-  document.body.classList.remove('pv-open');
+  v.innerHTML='';pvDrag=null;
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('#viewer .pv'))closePreview();});
 
@@ -537,8 +553,6 @@ function openFile(name,url){
     +'<a class="btn" href="'+url+'" download="'+esc(name)+'">'+ico('i-download')+'下载</a>'
     +'<button type="button" class="pv-x" title="关闭 (Esc)">'+ico('i-close')+'</button></div>'
     +'<div class="viewer-bd">'+body+'</div></div></div>';
-  document.body.classList.add('pv-open');
-  v.querySelector('.viewer').onclick=e=>{if(e.target.classList.contains('viewer'))closePreview();};
   v.querySelector('.pv-x').onclick=closePreview;
   if(kind==='text'){
     fetch(url).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
