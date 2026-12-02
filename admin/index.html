@@ -344,19 +344,24 @@ async function api(method,dir,body){
 /* 目录索引同步：前台只读静态 catalog.json，避免匿名 API 限流导致文件不显示 */
 async function syncCatalog(){
   try{
+    let sha=null;
+    try{const cur=await api('GET','catalog.json');sha=cur.sha;}catch(e){}
     const items=[];
     async function walk(dir){
       const arr=await api('GET',dir);
       for(const it of arr){
         if(it.name==='.gitkeep')continue;
         if(it.type==='dir'){items.push({p:it.path,n:it.name,t:'d',s:0});await walk(it.path);}
-        else items.push({p:it.path,n:it.name,t:'f',s:it.size||0});
+        else{
+          // 文件时间一并写进索引，前台只读静态 catalog 即可显示真实修改日期
+          let mt=timeOf(it);
+          if(!mt){try{mt=await fetchTime(it);}catch(e){}}
+          items.push({p:it.path,n:it.name,t:'f',s:it.size||0,mt:mt||''});
+        }
       }
     }
     await walk(ROOT);
     const body=JSON.stringify({generatedAt:new Date().toISOString(),items});
-    let sha=null;
-    try{const cur=await api('GET','catalog.json');sha=cur.sha;}catch(e){}
     const payload={message:'更新文件目录索引',content:bytesToB64(new TextEncoder().encode(body)),branch:BRANCH};
     if(sha)payload.sha=sha;
     await api('PUT','catalog.json',payload);
