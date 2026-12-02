@@ -103,7 +103,7 @@ button,input{font:inherit;color:inherit}
 .thead .c1{flex:1;min-width:0}
 .thead .c4{width:88px;text-align:right;flex-shrink:0}
 .thead .c2{width:92px;text-align:right;flex-shrink:0}
-.thead .c3{width:220px;text-align:right;flex-shrink:0}
+.thead .c3{width:320px;text-align:right;flex-shrink:0}
 .th{display:inline-flex;align-items:center;gap:3px;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer;white-space:nowrap}
 .th:hover{color:var(--brand)}
 .th .ar{font-size:9px;line-height:1;opacity:.28;transition:opacity .12s}
@@ -128,7 +128,7 @@ button,input{font:inherit;color:inherit}
 .tm{width:88px;text-align:right;color:var(--muted);font-size:12px;flex-shrink:0;font-variant-numeric:tabular-nums}
 .tm .dim{opacity:.45}
 .sz{width:92px;text-align:right;color:var(--muted);font-size:13px;flex-shrink:0}
-.op{width:220px;display:flex;gap:6px;justify-content:flex-end;flex-shrink:0;flex-wrap:wrap}
+.op{width:320px;display:flex;gap:6px;justify-content:flex-end;flex-shrink:0;flex-wrap:nowrap}
 .empty{padding:52px 20px;text-align:center;color:var(--muted)}
 .empty .ic{width:32px;height:32px;color:#B8C4D0;stroke-width:1.2;margin-bottom:10px}
 .empty p{margin:0 0 4px;font-size:15px;color:var(--ink)}
@@ -214,6 +214,7 @@ button,input{font:inherit;color:inherit}
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m14 7 3 3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
   <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 4h7v7"/><path d="M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
@@ -518,7 +519,8 @@ const TIP_TIME='按文件最后一次提交时间排序（新上传或重命名�
     h+='<div class="row can-open" data-i="'+idx+'" title="双击打开"><div class="nm">'+ico(isDir?'i-folder':fileIconId(it.name))+'<span class="tx">'+esc(it.name)+'</span></div>';
     h+='<div class="tm">'+cell+'</div><div class="sz">'+(isDir?'文件夹':fmtSize(it.size||0))+'</div><div class="op">';
     if(isDir)h+='<button class="btn sm" data-act="open" data-i="'+idx+'">打开</button>';
-    else h+='<a class="btn sm" href="'+raw+'" target="_blank">下载</a>';
+    else h+='<button class="btn sm" data-act="preview" data-i="'+idx+'">'+ico('i-eye')+'预览</button>'
+      +'<a class="btn sm" href="'+raw+'" target="_blank" data-dl="'+idx+'" title="下载到本地">'+ico('i-download')+'下载</a>';
     h+='<button class="btn sm" data-act="rename" data-i="'+idx+'">'+ico('i-edit')+'重命名</button>';
     h+='<button class="btn sm danger" data-act="del" data-i="'+idx+'">'+ico('i-trash')+'删除</button>';
     h+='</div></div>';
@@ -529,8 +531,17 @@ const TIP_TIME='按文件最后一次提交时间排序（新上传或重命名�
   listEl.querySelectorAll('button[data-act]').forEach(b=>{
     b.onclick=()=>{const it=view[+b.dataset.i];if(!it)return;const a=b.dataset.act;
       if(a==='open'){path=path?path+'/'+it.name:it.name;closeDrawer();load();}
+      else if(a==='preview')openFile(it);
       else if(a==='rename')renameItem(it);
       else if(a==='del')deleteItem(it);
+    };
+  });
+  // 下载按钮：跨域 download 属性浏览器会忽略，改为取 blob 后本地另存
+  listEl.querySelectorAll('a[data-dl]').forEach(a=>{
+    a.onclick=e=>{
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return; // 保留浏览器新标签快捷键
+      e.preventDefault();
+      const it=view[+a.dataset.dl];if(it)downloadUrl(a.href,it.name);
     };
   });
   // 双击行打开：文件夹进入，文件弹窗预览
@@ -568,6 +579,23 @@ function pagesUrl(p){
   }
   return RAW+rel;
 }
+/* 真正下载到本地：raw 的 download 属性跨域会被浏览器忽略，先取 blob 再用 objectURL 另存 */
+async function downloadUrl(url,name){
+  toast('正在准备下载：'+name);
+  try{
+    const r=await fetch(url);
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const blob=await r.blob();
+    const obj=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=obj;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(obj),30000);
+    toast('已开始下载：'+name);
+  }catch(e){
+    toast('直接下载失败（'+e.message+'），已打开原文件，请在新页面另存为');
+    window.open(url,'_blank','noopener');
+  }
+}
 function openFile(it){
   const url=fileUrl(it), name=it.name;
   const root=document.getElementById('modalRoot');
@@ -576,7 +604,7 @@ function openFile(it){
     +'<button class="pv-x" id="pvX" title="关闭（Esc）">&times;</button></div>'
     +'<div class="pv-bd" id="pvBd"></div>'
     +'<div class="pv-ft"><a class="btn sm" href="'+url+'" target="_blank" rel="noopener">'+ico('i-external')+'新窗口打开</a>'
-    +'<a class="btn sm primary" href="'+url+'" download="'+esc(name)+'">'+ico('i-download')+'下载查看</a></div>'
+    +'<a class="btn sm primary" id="pvDl" href="'+url+'" download="'+esc(name)+'">'+ico('i-download')+'下载查看</a></div>'
     +'</div></div>';
   const bd=document.getElementById('pvBd');
   const tip=(t,d)=>{bd.innerHTML='<div class="pv-tip"><b>'+t+'</b>'+d+'</div>';};
@@ -613,6 +641,7 @@ function openFile(it){
   const onKey=e=>{if(e.key==='Escape')close();};
   const close=()=>{root.innerHTML='';document.removeEventListener('keydown',onKey);};
   document.getElementById('pvX').onclick=close;
+  document.getElementById('pvDl').onclick=e=>{e.preventDefault();downloadUrl(url,name);};
   root.querySelector('.pv-mask').onclick=e=>{if(e.target.classList.contains('pv-mask'))close();};
   document.addEventListener('keydown',onKey);
 }
