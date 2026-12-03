@@ -1,0 +1,71 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "森茂科技档案接口", "version": "1.0.0"},
+  "servers": [{"url": "http://127.0.0.1:4319/v1"}],
+  "security": [{"localKey": []}],
+  "paths": {
+    "/health": {
+      "get": {"operationId": "archiveHealth", "summary": "查询服务状态", "responses": {"200": {"description": "服务状态及是否配置写入"}, "default": {"$ref": "#/components/responses/Error"}}}
+    },
+    "/files": {
+      "get": {
+        "operationId": "listArchiveFiles",
+        "summary": "查看目录或搜索档案",
+        "parameters": [
+          {"name": "folder", "in": "query", "schema": {"type": "string", "default": "files"}},
+          {"name": "q", "in": "query", "schema": {"type": "string", "maxLength": 150}},
+          {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 200, "default": 100}},
+          {"name": "offset", "in": "query", "schema": {"type": "integer", "minimum": 0, "default": 0}}
+        ],
+        "responses": {"200": {"description": "匹配总数、仓库版本和当前页的档案条目"}, "default": {"$ref": "#/components/responses/Error"}}
+      }
+    },
+    "/preview": {
+      "post": {
+        "operationId": "previewArchiveChange",
+        "summary": "预览档案变更",
+        "description": "返回一次性预览 ID 和受影响路径，供操作者确认。",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/Change"}}}},
+        "responses": {"200": {"description": "返回 previewId、expiresInSeconds、revision、受影响路径和数量"}, "default": {"$ref": "#/components/responses/Error"}}
+      }
+    },
+    "/apply": {
+      "post": {
+        "operationId": "applyArchiveChange",
+        "summary": "提交已确认的档案变更",
+        "description": "向操作者展示预览并取得同意后调用。仓库发生更新后需要重新预览。",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["previewId", "confirm"], "properties": {"previewId": {"$ref": "#/components/schemas/PreviewId"}, "confirm": {"type": "boolean", "const": true}}}}}},
+        "responses": {"200": {"description": "返回 commit 和变更详情"}, "409": {"description": "预览过期、已使用或仓库版本变化"}, "default": {"$ref": "#/components/responses/Error"}}
+      }
+    },
+    "/discard": {
+      "post": {
+        "operationId": "discardArchivePreview",
+        "summary": "取消档案变更预览",
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["previewId"], "properties": {"previewId": {"$ref": "#/components/schemas/PreviewId"}}}}}},
+        "responses": {"200": {"description": "返回 discarded"}, "default": {"$ref": "#/components/responses/Error"}}
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {"localKey": {"type": "http", "scheme": "bearer"}},
+    "responses": {"Error": {"description": "请求失败", "content": {"application/json": {"schema": {"type": "object", "required": ["error"], "properties": {"error": {"type": "string"}}}}}}},
+    "schemas": {
+      "PreviewId": {"type": "string", "pattern": "^[a-f0-9]{48}$"},
+      "Change": {
+        "type": "object",
+        "required": ["action", "path"],
+        "properties": {
+          "action": {"type": "string", "enum": ["mkdir", "upload", "replace", "move", "rename", "delete"]},
+          "path": {"type": "string", "pattern": "^files/.+", "maxLength": 1024},
+          "to": {"type": "string", "pattern": "^files/.+", "maxLength": 1024, "description": "移动或改名时的目标"},
+          "contentBase64": {"type": "string", "contentEncoding": "base64", "description": "上传或替换时的文件内容，原文件最多 25 MiB"}
+        },
+        "allOf": [
+          {"if": {"properties": {"action": {"enum": ["move", "rename"]}}}, "then": {"required": ["to"]}},
+          {"if": {"properties": {"action": {"enum": ["upload", "replace"]}}}, "then": {"required": ["contentBase64"]}}
+        ]
+      }
+    }
+  }
+}

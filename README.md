@@ -7,6 +7,7 @@
 - `admin/` 提供上传、新建文件夹、重命名、删除和重建目录索引。管理员可自行收藏后台地址。
 - `files/` 保存公开档案。空文件夹用 `.gitkeep` 保留。
 - `catalog.json` 提供静态目录。通过 Git 直接改档案后，可在后台重建索引。
+- `tools/archive-api.mjs` 提供 AI 客户端使用的本机 HTTP 接口。见 [AI 接口说明](docs/archive-api.md)。
 
 ## 权限设计
 
@@ -25,4 +26,4 @@
 
 推送到 `wangzhen110/tixi-files` 的 `main` 分支，在仓库 Settings → Pages 选 "Deploy from a branch" → main / root 即可。
 
-运行 `node --test tests/archive.test.mjs` 检查目录和提交逻辑。详见[优化交接](docs/optimization.md)。
+运行 `node --test tests/archive.test.mjs tests/archive-api.test.mjs` 检查目录、提交和 API。详见[优化交接](docs/optimization.md)。

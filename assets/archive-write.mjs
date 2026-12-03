@@ -24,7 +24,7 @@ function readFiles(tree) {
 
 export function planChange(tree, operation, now) {
   const {kind,from,to} = operation;
-  if (!['mkdir','upload','rename','delete','reindex'].includes(kind)) throw new Error('未知文件操作');
+  if (!['mkdir','upload','replace','rename','delete','reindex'].includes(kind)) throw new Error('未知文件操作');
   const removed = new Set(), added = [];
   const existing = new Map(tree.map(row => [row.path,row]));
   function checkFree(p) {
@@ -36,11 +36,19 @@ export function planChange(tree, operation, now) {
     writePath(to);checkFree(to);
     added.push({path:to+'/.gitkeep',mode:'100644',type:'blob',content:'',size:0});
   }
-  if (kind === 'upload') {
+  if (kind === 'upload' || kind === 'replace') {
+    if (kind === 'replace' && operation.files.length !== 1) throw new Error('替换仅支持一个文件');
     if (!operation.files.length || operation.files.length > 50) throw new Error('每批可上传 1 至 50 个文件');
     let total = 0;
     for (const {path,file} of operation.files) {
-      writePath(path);checkFree(path);safeFile(path);
+      writePath(path);safeFile(path);
+      if (kind === 'upload') checkFree(path);
+      else {
+        const source = existing.get(path);
+        if (source?.type !== 'blob' || source.mode !== '100644' || !operation.sha || source.sha !== operation.sha) {
+          throw new Error('文件已被其他人修改或不支持替换，请刷新后重试');
+        }
+      }
       if (file.size > MAX_FILE) throw new Error(file.name+' 超过单文件 25 MB 限制');
       total += file.size;
       if (total > MAX_BATCH) throw new Error('每批文件总量最多 100 MB');
@@ -105,7 +113,7 @@ export function githubClient(token) {
     const url = new URL(API + route);
     const repoPath = '/repos/'+REPO;
     if (url.origin !== 'https://api.github.com' || (url.pathname !== repoPath && !url.pathname.startsWith(repoPath+'/'))) throw new Error('GitHub 接口地址无效');
-    const {response,body} = await fetchArchive(url,{method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},
+    const {response,body} = await fetchArchive(url,{method,headers:{...(token?{Authorization:'Bearer '+token}:{}),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},
       body:payload===undefined?undefined:JSON.stringify(payload),redirect:'error',cache:'no-store'},timeout);
     if (!response.ok) {
       const status = response.status;
@@ -122,16 +130,22 @@ function bytesToBase64(bytes) {
   return btoa(chunks.join(''));
 }
 
-export async function publishChange(request, operation, message, progress = () => {}) {
+export async function readArchiveSnapshot(request) {
   const ref = await request('/git/ref/heads/'+BRANCH);
   const head = await request('/git/commits/'+ref.object.sha);
   const snapshot = await request('/git/trees/'+head.tree.sha+'?recursive=1');
   if (snapshot.truncated || !Array.isArray(snapshot.tree)) throw new Error('GitHub 未返回完整文件树，已停止提交');
+  return {headSha:ref.object.sha,treeSha:head.tree.sha,tree:snapshot.tree};
+}
+
+export async function publishChange(request, operation, message, progress = () => {}, expectedHead) {
+  const {headSha,treeSha,tree} = await readArchiveSnapshot(request);
+  if (expectedHead && headSha !== expectedHead) throw Object.assign(new Error('仓库已更新，请重新预览'),{status:409});
   const now = new Date().toISOString();
-  const changes = planChange(snapshot.tree,operation,now);
+  const changes = planChange(tree,operation,now);
   let dates = new Map();
   try {
-    const catalog = await request('/contents/catalog.json?ref='+ref.object.sha);
+    const catalog = await request('/contents/catalog.json?ref='+headSha);
     if (catalog.content) {
       const bytes = Uint8Array.from(atob(catalog.content.replace(/\s/g,'')),char=>char.charCodeAt(0));
       dates = new Map(normalizeCatalog(JSON.parse(new TextDecoder().decode(bytes))).items.map(row=>[row.p,row.mt]));
@@ -150,9 +164,9 @@ export async function publishChange(request, operation, message, progress = () =
   }
   const items = changes.items.map(row => ({...row,mt:row.t==='f'?(row.mt||dates.get(row.p)||''):''}));
   const catalog = normalizeCatalog({generatedAt:now,items});
-  const updated = await request('/git/trees','POST',{base_tree:head.tree.sha,tree:[...changes.deletion,...writes,
+  const updated = await request('/git/trees','POST',{base_tree:treeSha,tree:[...changes.deletion,...writes,
     {path:'catalog.json',mode:'100644',type:'blob',content:JSON.stringify(catalog)+'\n'}]});
-  const commit = await request('/git/commits','POST',{message,tree:updated.sha,parents:[ref.object.sha]});
+  const commit = await request('/git/commits','POST',{message,tree:updated.sha,parents:[headSha]});
   try {
     await request('/git/refs/heads/'+BRANCH,'PATCH',{sha:commit.sha,force:false});
   } catch (error) {

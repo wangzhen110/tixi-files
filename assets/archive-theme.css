@@ -1,0 +1,91 @@
+.archive-ui {
+  color-scheme: dark;
+  --bg: #0b1420;
+  --surface: #111f2a;
+  --surface-raised: #172936;
+  --ink: #e8f6f2;
+  --muted: #a4bac4;
+  --line: #2e4653;
+  --line-soft: #213644;
+  --brand: #76eed4;
+  --brand-dark: #a6f6e5;
+  --brand-soft: #193b3c;
+  --danger: #ffaaa3;
+  --danger-soft: #39232b;
+  --success: #8de5b4;
+  --success-soft: #17352e;
+  --win-bg: var(--surface);
+  --win-head: var(--surface-raised);
+  --win-hover: #1a2e3b;
+  --win-sel: var(--brand-soft);
+  --win-line: var(--line);
+  --win-blue: var(--brand);
+  --win-ink: var(--ink);
+  --win-muted: var(--muted);
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+}
+
+.archive-ui a {color: var(--brand);}
+.archive-ui :focus-visible {outline: 2px solid var(--brand);outline-offset: 2px;}
+.archive-ui .topbar {
+  background: linear-gradient(90deg, #0b1722 45%, rgba(11,23,34,.91) 83%, rgba(11,23,34,.84)), url("rings/poster.png") right 42% / 400px auto no-repeat, #0b1722;
+}
+.archive-ui .site-brand {display:inline-flex;align-items:center;flex:none;}
+.archive-ui .site-brand img {display:block;width:94px;height:auto;}
+.archive-ui .main {background:var(--bg);}
+.archive-ui .sidebar {background:#0e1b26;}
+.archive-ui .sidebar-hd {color:var(--brand);}
+.archive-ui .tree-item.active {box-shadow:inset 2px 0 var(--brand);}
+.archive-ui .row {border-bottom-color:var(--line-soft);}
+.archive-ui .row:hover {background:var(--win-hover);}
+.archive-ui .thead,.archive-ui .viewer-hd {background:var(--surface-raised);}
+.archive-ui .err {background:var(--danger-soft);border-color:#74444b;color:var(--danger);}
+.archive-ui .btn:disabled,.archive-ui .navb:disabled {opacity:.48;cursor:default;}
+.archive-ui .panel,.archive-ui .pv,.archive-ui .pv-menu {border-radius:8px;}
+.archive-ui .mask,.archive-ui .modal-mask {background:rgba(4,9,16,.68);}
+
+.archive-browse .winbar,.archive-browse .viewbar,.archive-browse .vbtn,
+.archive-browse .op .btn,.archive-browse .panel,.archive-browse .card,
+.archive-browse .pv,.archive-browse .pv-menu,.archive-browse .viewer-hd .btn,
+.archive-browse .viewer-hd .pv-x,.archive-browse .viewer-bd pre {background:var(--surface);}
+.archive-browse .main {padding:20px;}
+.archive-browse .winbar,.archive-browse .viewbar {border-radius:7px;}
+.archive-browse .vbtn.on,.archive-browse .op .btn:hover,.archive-browse .pv-menu button:hover {background:var(--brand-soft);color:var(--brand);}
+.archive-browse .thead .th:hover {color:var(--brand);}
+.archive-browse .op .btn:hover,.archive-browse .card:hover,.archive-browse .viewer-hd .btn:hover,.archive-browse .viewer-hd .pv-x:hover {border-color:var(--brand);}
+.archive-browse .card .thumb,.archive-browse .viewer-bd {background:#0d1924;}
+.archive-browse .pv.pv-img {background:transparent;}
+.archive-browse .card .meta {border-top-color:var(--line-soft);}
+.archive-browse .nm .ic {color:#ebc77e;}
+.archive-browse .nm .ic.file {color:#8fcbef;}
+.archive-browse .fallback {background:#30291d;border-color:#554832;color:#f6dfa5;}
+.archive-browse .fallback a {color:#f6dfa5;}
+@media(min-width:721px){
+  .archive-browse .row {min-height:44px;}
+  .archive-browse .op .btn {height:29px;font-size:12px;}
+}
+
+.archive-admin .login-wrap {
+  background:linear-gradient(130deg,#0b1420 30%,rgba(11,20,32,.87)),url("rings/poster.png") center right / cover no-repeat;
+}
+.archive-admin .login-card {border-radius:8px;box-shadow:0 20px 60px #060e18;}
+.archive-admin .login-hd h1 {font-size:23px;margin:12px 0 0;}
+.archive-admin .btn.primary {color:#09221e;background:linear-gradient(90deg,#24dec0,#79c7ff);border-color:transparent;}
+.archive-admin .btn.primary:hover {background:var(--brand-dark);color:#09221e;}
+.archive-admin .btn.danger {border-color:#74444b;}
+.archive-admin .btn.solid-danger {background:#8c362f;border-color:#a75048;color:#fff;}
+.archive-admin .dropzone,.archive-admin .progress {border-color:var(--line);}
+.archive-admin .modal input {background:var(--bg);}
+.archive-admin .modal-mask {z-index:110;}
+.archive-admin .toast {z-index:120;}
+
+@media(max-width:720px){
+  .archive-ui .topbar {gap:7px;}
+  .archive-ui .site-brand img {width:74px;}
+  .archive-ui .topbar .brand {font-size:13px;}
+  .archive-browse .main {padding:12px;}
+  .archive-browse .op .btn {height:30px;}
+  .archive-admin .topbar .status {display:none;}
+  .archive-admin .login-wrap {padding:16px;}
+}

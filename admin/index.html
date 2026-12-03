@@ -209,8 +209,9 @@ html{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 img,a{-webkit-user-drag:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text}
 </style>
+<link rel="stylesheet" href="../assets/archive-theme.css">
 </head>
-<body>
+<body class="archive-ui archive-admin">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9.2l1.8 2h8.5A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5v-11Z"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6V3Z"/><path d="M14 3v5h5"/></symbol>
@@ -233,7 +234,8 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 <div id="loginPage" class="login-wrap">
   <div class="login-card">
     <div class="login-hd">
-      <div class="brand-row"><span class="mark"><svg class="ic"><use href="#i-folder"></use></svg></span><b>体系文件管理</b></div>
+      <a class="site-brand" href="../" aria-label="森茂科技首页"><img src="../assets/logo-dark.png" width="320" height="134" alt="森茂"></a>
+      <h1>体系文件管理</h1>
       <p>使用对此仓库有 Contents 写入权限的 GitHub 令牌登录。令牌仅在当前页面使用。</p>
     </div>
     <div class="login-bd">
@@ -250,12 +252,12 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 <div id="adminPage" class="hidden">
   <header class="topbar">
     <button class="menu-toggle" id="menuBtn" aria-label="打开目录"><svg class="ic"><use href="#i-menu"></use></svg></button>
-    <span class="mark"><svg class="ic"><use href="#i-folder"></use></svg></span>
+    <a class="site-brand" href="../" aria-label="森茂科技首页"><img src="../assets/logo-dark.png" width="320" height="134" alt="森茂"></a>
     <span class="brand">体系文件管理</span>
     <span class="status">已登录</span>
     <span class="spacer"></span>
-    <a class="top-link" href="../browse.html" target="_blank"><svg class="ic"><use href="#i-external"></use></svg><span class="lb">查看文件库</span></a>
-    <button class="top-link" id="logoutBtn"><svg class="ic"><use href="#i-logout"></use></svg><span class="lb">退出登录</span></button>
+    <a class="top-link" href="../browse.html" target="_blank" rel="noopener" aria-label="查看文件库" title="查看文件库"><svg class="ic"><use href="#i-external"></use></svg><span class="lb">查看文件库</span></a>
+    <button class="top-link" id="logoutBtn" aria-label="退出登录" title="退出登录"><svg class="ic"><use href="#i-logout"></use></svg><span class="lb">退出登录</span></button>
   </header>
   <div class="mask" id="mask"></div>
   <div class="workspace">
