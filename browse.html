@@ -26,9 +26,6 @@ button,input{font:inherit;color:inherit}
 .subtitle{font-size:13px;color:var(--muted);white-space:nowrap}
 .spacer{flex:1}
 .menu-toggle{display:none;width:36px;height:36px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:4px;background:var(--surface);cursor:pointer}
-.top-link{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);font-size:13px;text-decoration:none;white-space:nowrap}
-.top-link:hover{border-color:var(--brand);color:var(--brand)}
-.top-link .ic{width:16px;height:16px}
 
 /* 工作区 */
 .workspace{display:flex;min-height:calc(100vh - 56px)}
@@ -194,8 +191,6 @@ button,input{font:inherit;color:inherit}
   .menu-toggle{display:inline-flex}
   .subtitle{display:none}
   .brand{font-size:15px}
-  .top-link{height:34px;padding:0 9px;font-size:13px}
-  .top-link .lb{display:none}
   .sidebar{position:fixed;left:0;top:56px;bottom:0;width:270px;z-index:50;transform:translateX(-100%);transition:transform .2s ease;padding-top:14px}
   .sidebar.open{transform:translateX(0)}
   .mask.show{display:block}
@@ -250,7 +245,6 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-  <symbol id="i-setting" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.5M12 19v2.5M4.3 4.3l1.8 1.8M17.9 17.9l1.8 1.8M2.5 12H5M19 12h2.5M4.3 19.7l1.8-1.8M17.9 6.1l1.8-1.8"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
 </svg>
@@ -267,7 +261,6 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
   <span class="brand">体系文件</span>
   <span class="subtitle">内部资料存档</span>
   <span class="spacer"></span>
-  <a class="top-link" href="admin/"><svg class="ic"><use href="#i-setting"></use></svg><span class="lb">管理后台</span></a>
 </header>
 <div class="mask" id="mask"></div>
 
