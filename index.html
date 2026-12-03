@@ -2,6 +2,8 @@
 <html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>森茂科技 · 体系文件管理平台</title>
 <meta name="description" content="森茂科技体系文件数字化管理平台，质量认证文件集中归档、在线预览、随时调阅。">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'">
 <link rel="icon" href="assets/logo.png" type="image/png"><style>
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;overflow-x:hidden}
@@ -96,10 +98,10 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
   </div>
    </section>
  <section class="stats">
-  <div class="stat"><div class="n" data-n="1286">0</div><div class="t">受控文件总数</div></div>
-  <div class="stat"><div class="n" data-n="12" data-s=" 级">0</div><div class="t">归档目录层级</div></div>
-  <div class="stat"><div class="n" data-n="93.6" data-d="1" data-s="%">0</div><div class="t">文件受控覆盖率</div></div>
-  <div class="stat"><div class="n" data-n="7" data-s="×24h">0</div><div class="t">开放调阅时间</div></div>
+  <div class="stat"><div class="n" id="archiveFiles">—</div><div class="t">公开文件</div></div>
+  <div class="stat"><div class="n" id="archiveFolders">—</div><div class="t">归档文件夹</div></div>
+  <div class="stat"><div class="n" id="archiveDepth">—</div><div class="t">归档目录层级</div></div>
+  <div class="stat"><div class="n">7×24h</div><div class="t">开放调阅时间</div></div>
  </section>
  <section class="caps">
   <div class="sec-hd reveal"><div class="k">CORE CAPABILITIES</div><h2>为体系文件管理而设计</h2><p>不做通用网盘，只解决质量文件的归档、检索与调阅。</p></div>
@@ -113,15 +115,7 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 </main>
 <footer><div class="foot-in"><span>森茂科技 · 体系文件管理平台</span><span class="sp"></span><span>ISO 9001 · SM-102001</span></div></footer>
 </section>
-<script>
-document.addEventListener('contextmenu', event => event.preventDefault(), true);
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.12});
-document.querySelectorAll('.reveal').forEach(e=>io.observe(e));
-function count(el){const to=parseFloat(el.dataset.n)||0,dec=(el.dataset.d||0),t0=performance.now(),dur=1200;
- function step(t){const k=Math.min(1,(t-t0)/dur),v=to*(1-Math.pow(1-k,3));el.textContent=v.toFixed(dec)+(el.dataset.s||'');if(k<1)requestAnimationFrame(step);}requestAnimationFrame(step);}
-const cio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){count(e.target);cio.unobserve(e.target)}}),{threshold:.5});
-document.querySelectorAll('[data-n]').forEach(e=>cio.observe(e));
-</script>
+<script type="module" src="assets/home.mjs"></script>
 <script defer src="assets/rings/three.r134.min.js"></script>
 <script defer src="assets/rings/vanta.rings.seeded.min.js"></script>
 <script defer src="assets/rings/heartbeat.js"></script>

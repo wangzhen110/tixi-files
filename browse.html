@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>体系文件存档</title>
+<meta name="description" content="检索、预览与下载森茂科技公开体系文件。">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://raw.githubusercontent.com; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; frame-src 'self' https://view.officeapps.live.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <style>
 :root{
   --brand:#1F4E79; --brand-dark:#173B5C; --brand-soft:#EDF2F7;
@@ -60,6 +63,15 @@ button,input{font:inherit;color:inherit}
 .crumb a:hover{background:var(--win-hover);color:var(--win-blue)}
 .crumb .sep{color:#9AA5B1;display:inline-flex}
 .crumb .sep .ic{width:11px;height:11px}
+.searchbar{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.searchbar input{width:min(100%,360px);min-width:0;height:36px;border:1px solid var(--win-line);border-radius:4px;padding:0 10px;background:var(--win-bg)}
+.searchbar button,.home-link{color:var(--brand);font-size:13px}
+.searchbar button{height:36px;padding:0 10px;border:1px solid var(--win-line);background:var(--win-bg);border-radius:4px;cursor:pointer}
+.sort-controls{display:flex;align-items:center;gap:4px}
+.sort-controls select,.sort-controls button{min-height:28px;border:1px solid var(--win-line);border-radius:4px;background:var(--surface);color:var(--win-ink);font:inherit;font-size:12px;padding:0 6px}
+.crumb-link{min-height:26px;white-space:nowrap;cursor:pointer}
+.result-path{display:block;color:var(--win-muted);font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.tree-item:focus-visible,.grid .card:focus-visible{outline:2px solid var(--win-blue);outline-offset:-2px}
 .cmdbar{display:flex;align-items:center;gap:4px;min-height:34px;margin-bottom:10px;flex-wrap:wrap}
 .cmd{height:28px;padding:0 10px;border:1px solid transparent;background:transparent;color:var(--win-ink);
   font-size:12px;border-radius:3px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
@@ -169,6 +181,9 @@ button,input{font:inherit;color:inherit}
 .pv.pv-img{width:max-content;max-width:92vw;max-height:none;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
 .pv.pv-img .viewer-bd{background:transparent;padding:0;overflow:visible}
 .pv.pv-img .viewer-bd img{max-width:min(600px,92vw);max-height:78vh;border:0;box-shadow:0 20px 56px rgba(15,28,44,.42)}
+.image-tools{position:absolute;z-index:1;right:4px;top:4px;border:1px solid var(--win-line);border-radius:4px;padding:6px 9px;background:var(--win-bg);color:var(--win-ink);font-size:12px;cursor:pointer;opacity:0}
+.pv-img:hover .image-tools,.image-tools:focus-visible{opacity:1}
+@media(pointer:coarse){.image-tools{opacity:1}}
 /* 右键菜单 */
 .pv-menu{position:fixed;z-index:130;display:none;min-width:174px;padding:5px;background:rgba(255,255,255,.99);
   border:1px solid var(--win-line);border-radius:4px;box-shadow:0 14px 36px rgba(15,28,44,.24);font-size:13px}
@@ -218,20 +233,6 @@ button,input{font:inherit;color:inherit}
   .viewer-bd img,.viewer-bd pre{max-height:calc(78vh - 74px)}
 }
 
-/* 空闲返回提示 */
-.idle-tip{display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;
-  align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:5px;
-  box-shadow:0 8px 28px rgba(15,28,44,.14);padding:11px 12px 11px 16px;font-size:13px;color:var(--ink);max-width:calc(100vw - 28px)}
-.idle-tip.show{display:flex}
-.idle-tip .ic{width:17px;height:17px;color:var(--brand);flex-shrink:0}
-.idle-tip b{color:var(--brand);font-variant-numeric:tabular-nums}
-.idle-tip .stay{height:30px;padding:0 12px;border:1px solid var(--brand);border-radius:4px;background:var(--brand);color:#fff;font-size:13px;white-space:nowrap}
-.idle-tip .stay:hover{background:var(--brand-dark)}
-@media(max-width:720px){.idle-tip{bottom:16px;font-size:12px;padding:9px 10px 9px 12px;gap:8px}}
-/* 禁用右键菜单 / 手机长按菜单（输入框除外） */
-html{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-img,a{-webkit-user-drag:none;-webkit-touch-callout:none}
-input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -249,18 +250,13 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
 </svg>
 
-<div class="idle-tip" id="idleTip">
-  <svg class="ic"><use href="#i-eye"></use></svg>
-  <span>长时间未操作，<b id="idleSec">10</b> 秒后返回首页</span>
-  <button class="stay" id="idleStay">继续浏览</button>
-</div>
-
 <header class="topbar">
-  <button class="menu-toggle" id="menuBtn" aria-label="打开目录"><svg class="ic"><use href="#i-menu"></use></svg></button>
+  <button class="menu-toggle" id="menuBtn" aria-label="打开目录" aria-controls="sidebar" aria-expanded="false"><svg class="ic"><use href="#i-menu"></use></svg></button>
   <span class="mark"><svg class="ic"><use href="#i-folder"></use></svg></span>
   <span class="brand">体系文件</span>
-  <span class="subtitle">内部资料存档</span>
+  <span class="subtitle">公开资料存档</span>
   <span class="spacer"></span>
+  <a class="home-link" href="./">返回首页</a>
 </header>
 <div class="mask" id="mask"></div>
 
@@ -270,17 +266,26 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
     <div id="tree"></div>
   </aside>
   <main class="main">
-    <div id="err"></div>
+    <div id="err" role="status"></div>
     <div class="winbar">
       <button class="navb" id="navUp" title="上一级" aria-label="上一级">↑</button>
       <nav class="crumb" id="crumb" aria-label="当前位置"></nav>
+      <button class="cmd crumb-link" id="copyFolder" type="button">复制目录链接</button>
       <button class="navb" id="navRefresh" title="刷新" aria-label="刷新">&#8635;</button>
     </div>
+    <div class="searchbar" role="search">
+      <input id="archiveSearch" type="search" aria-label="搜索全部文件" placeholder="搜索全部文件与文件夹" maxlength="150">
+      <button id="clearSearch" type="button" hidden>清除</button>
+    </div>
     <div class="cmdbar">
-      <span class="cmdinfo" id="count"></span>
+      <span class="cmdinfo" id="count" role="status"></span>
       <span class="cmdsep"></span>
       <span class="cmdinfo" id="indexTime"></span>
       <span class="spacer"></span>
+      <div class="sort-controls" role="group" aria-label="排序方式">
+        <select id="sortKey" aria-label="排序字段"><option value="name">名称</option><option value="mt">修改日期</option><option value="type">类型</option><option value="size">大小</option></select>
+        <button id="sortDirection" type="button" title="切换排序方向" aria-label="升序，点击改为降序">↑</button>
+      </div>
       <div class="viewbar" role="group" aria-label="显示方式">
         <button class="vbtn" data-view="list" title="详细信息">列表</button>
         <button class="vbtn" data-view="sm" title="小图">小图</button>
@@ -288,506 +293,13 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
         <button class="vbtn" data-view="lg" title="大图">大图</button>
       </div>
     </div>
-    <div class="panel" id="list"></div>
+    <div class="panel" id="list" aria-busy="true"><div class="loading">正在读取目录…</div></div>
     <div id="viewer"></div>
   </main>
 </div>
 <div class="pv-menu" id="pvMenu" role="menu"></div>
 
-<script>
-/* 全站禁用右键菜单：PC 右键 + 手机长按触发的 contextmenu */
-document.addEventListener('contextmenu',e=>e.preventDefault(),true);
-const API='https://api.github.com/repos/wangzhen110/tixi-files/contents/';
-const RAW='https://raw.githubusercontent.com/wangzhen110/tixi-files/main/';
-const ROOT='files';
-let path='';
-try{const qp=new URLSearchParams(location.search).get('path');if(qp)path=qp.replace(/^files\//,'');}catch(e){}
-let catalog=null;          // {generatedAt, items:[{p,n,t,s}]}
-let usingFallback=false;   // 索引不可用时是否走了 GitHub API
-let view='list';
-try{const v=localStorage.getItem('tixi-view');if(['list','sm','md','lg'].includes(v))view=v;}catch(e){}
-const SORT_STORE='tixi-browse-sort';
-let sort={key:'name',dir:1};
-try{const s=JSON.parse(localStorage.getItem(SORT_STORE)||'null');if(s&&['name','mt','type','size'].includes(s.key)&&(s.dir===1||s.dir===-1))sort=s;}catch(e){}
-
-function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
-function ico(id,cls){return '<svg class="ic'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#'+id+'"></use></svg>';}
-function showErr(m){document.getElementById('err').innerHTML='<div class="err">'+esc(m)+'</div>';}
-function clearErr(){document.getElementById('err').innerHTML='';}
-function rawUrl(p){return RAW+p.split('/').map(encodeURIComponent).join('/');}
-function fmtSize(b){if(b<1024)return b+' B';if(b<1048576)return (b/1024).toFixed(1)+' KB';if(b<1073741824)return (b/1048576).toFixed(1)+' MB';return (b/1073741824).toFixed(1)+' GB';}
-function fmtTime(iso){const d=new Date(iso);if(isNaN(d))return '';const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());}
-
-const menuBtn=document.getElementById('menuBtn'),sidebar=document.getElementById('sidebar'),mask=document.getElementById('mask');
-function closeDrawer(){sidebar.classList.remove('open');mask.classList.remove('show');}
-menuBtn.onclick=()=>{sidebar.classList.toggle('open');mask.classList.toggle('show');};
-mask.onclick=closeDrawer;
-window.addEventListener('resize',()=>{if(window.innerWidth>720)closeDrawer();});
-
-/* 目录索引：优先读静态 catalog.json（不受 GitHub API 限流影响） */
-async function loadCatalog(){
-  try{
-    const r=await fetch('catalog.json?_t='+Date.now(),{cache:'no-store'});
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const j=await r.json();
-    if(!Array.isArray(j.items))throw new Error('索引格式错误');
-    return j;
-  }catch(e){return null;}
-}
-/* 降级：索引不存在时从 API 现读；限流时明确抛错，不再假装空目录 */
-async function catalogFromApi(){
-  const items=[];
-  async function walk(dir){
-    const r=await fetch(API+dir.split('/').map(encodeURIComponent).join('/')+'?ref=main&_t='+Date.now(),{headers:{'Accept':'application/vnd.github+json'},cache:'no-store'});
-    if(!r.ok)throw new Error(r.status===403?'GitHub 读取额度已用完':'HTTP '+r.status);
-    const arr=await r.json();
-    for(const it of arr){
-      if(it.name==='.gitkeep')continue;
-      if(it.type==='dir'){items.push({p:it.path,n:it.name,t:'d',s:0});await walk(it.path);}
-      else items.push({p:it.path,n:it.name,t:'f',s:it.size||0});
-    }
-  }
-  await walk(ROOT);
-  return {generatedAt:new Date().toISOString(),items};
-}
-const nameCmp=(a,b)=>String(a).localeCompare(String(b),'zh-CN',{numeric:true,sensitivity:'base'});
-function typeOf(it){return it.type==='dir'?'文件夹':(KIND_LABEL[previewKind(it.name)]||'文件');}
-function sortItems(a){
-  return a.slice().sort((x,y)=>{
-    if(x.type!==y.type)return x.type==='dir'?-1:1;   // 文件夹始终在前，与资源管理器一致
-    const d=sort.dir;
-    if(sort.key==='size'){
-      const r=(x.size||0)-(y.size||0);if(r)return r*d;
-    }else if(sort.key==='mt'){
-      const r=String(x.mt||'').localeCompare(String(y.mt||''));if(r)return r*d;
-    }else if(sort.key==='type'){
-      const r=typeOf(x).localeCompare(typeOf(y),'zh-CN');if(r)return r*d;
-    }else{
-      const r=nameCmp(x.name,y.name);if(r)return r*d;
-    }
-    return nameCmp(x.name,y.name);
-  });
-}
-/* 当前目录的直接子项 */
-function itemsHere(){
-  const prefix=path?ROOT+'/'+path+'/':ROOT+'/';
-  return sortItems(catalog.items.filter(it=>{
-    if(!it.p.startsWith(prefix))return false;
-    const rel=it.p.slice(prefix.length);
-    return rel&&!rel.includes('/');
-  }).map(it=>({name:it.n,type:it.t==='d'?'dir':'file',size:it.s||0,path:it.p,mt:it.mt||''})));
-}
-function fileIconId(n){
-  const x=n.toLowerCase();
-  if(/\.(png|jpe?g|gif|webp|bmp|svg)$/.test(x))return 'i-img';
-  return 'i-file';
-}
-function previewKind(n){
-  const x=n.toLowerCase();
-  if(/\.(png|jpe?g|gif|webp|bmp|svg)$/.test(x))return 'image';
-  if(/\.pdf$/.test(x))return 'pdf';
-  if(/\.(docx?|xlsx?|pptx?|odt|ods|odp|rtf)$/.test(x))return 'office';
-  if(/\.(txt|md|csv|json|xml|html?|css|js|ts|log|ini|ya?ml|sql|sh)$/.test(x))return 'text';
-  return 'other';
-}
-const KIND_LABEL={image:'图片',pdf:'PDF',office:'文档',text:'文本',other:'文件'};
-
-function renderCrumb(){
-  const c=document.getElementById('crumb');
-  let h='<a data-path="">'+ico('i-home')+' 全部文件</a>';let acc='';
-  path.split('/').filter(Boolean).forEach(seg=>{
-    acc+=(acc?'/':'')+seg;
-    h+='<span class="sep">'+ico('i-right')+'</span><a data-path="'+esc(acc)+'">'+esc(seg)+'</a>';
-  });
-  c.innerHTML=h;
-  c.querySelectorAll('a').forEach(a=>a.onclick=()=>{path=a.dataset.path;closePreview();closeDrawer();load();});
-}
-
-const SORT_ARROW=k=>'<span class="ar">'+(sort.key===k?(sort.dir===1?'▲':'▼'):'▲')+'</span>';
-const SORT_ON=k=>sort.key===k?' on':'';
-function setSort(key){
-  if(sort.key===key)sort.dir=-sort.dir;
-  else{sort.key=key;sort.dir=(key==='name'||key==='type')?1:-1;}
-  try{localStorage.setItem(SORT_STORE,JSON.stringify(sort));}catch(e){}
-  load();
-}
-function renderList(items){
-  let h='<div class="thead">'
-    +'<span class="c1"><button type="button" class="th'+SORT_ON('name')+'" data-sk="name">名称'+SORT_ARROW('name')+'</button></span>'
-    +'<button type="button" class="th c2'+SORT_ON('mt')+'" data-sk="mt">修改日期'+SORT_ARROW('mt')+'</button>'
-    +'<button type="button" class="th c3'+SORT_ON('type')+'" data-sk="type">类型'+SORT_ARROW('type')+'</button>'
-    +'<button type="button" class="th c4'+SORT_ON('size')+'" data-sk="size">大小'+SORT_ARROW('size')+'</button>'
-    +'<span class="c5">操作</span></div>';
-  items.forEach((it,idx)=>{
-    const isDir=it.type==='dir',raw=rawUrl(it.path);
-    h+='<div class="row'+(isDir?' folder':'')+'" data-idx="'+idx+'">';
-    h+='<div class="nm">'+ico(isDir?'i-folder':fileIconId(it.name),isDir?'':'file')+'<span class="tx">'+esc(it.name)+'</span></div>';
-    h+='<div class="dt">'+(isDir?'':(it.mt?fmtTime(it.mt):'—'))+'</div>';
-    h+='<div class="ty">'+typeOf(it)+'</div>';
-    h+='<div class="sz">'+(isDir?'':fmtSize(it.size))+'</div><div class="op">';
-    if(isDir)h+='<button class="btn" data-open="'+idx+'">打开</button>';
-    else h+='<button class="btn" data-preview="'+idx+'">'+ico('i-eye')+'预览</button><a class="btn" href="'+raw+'" data-dl="'+idx+'" download="'+esc(it.name)+'">'+ico('i-download')+'下载</a>';
-    h+='</div></div>';
-  });
-  return h;
-}
-function renderGrid(items){
-  let h='<div class="grid '+view+'">';
-  items.forEach((it,idx)=>{
-    const isDir=it.type==='dir',kind=previewKind(it.name),raw=rawUrl(it.path);
-    const img=kind==='image'?'<img src="'+raw+'" alt="'+esc(it.name)+'" loading="lazy">':
-      '<span class="ph">'+ico(isDir?'i-folder':fileIconId(it.name))+'</span>';
-    h+='<div class="card" data-idx="'+idx+'"><div class="thumb">'+img+
-      '<span class="kind">'+(isDir?'文件夹':KIND_LABEL[kind])+'</span></div>'+
-      '<div class="meta"><div class="nm2" title="'+esc(it.name)+'">'+esc(it.name)+'</div>'+
-      '<div class="sub">'+(isDir?'文件夹':fmtSize(it.size))+'</div></div></div>';
-  });
-  return h+'</div>';
-}
-
-function bindList(items){
-  const el=document.getElementById('list');
-  el.querySelectorAll('.th[data-sk]').forEach(b=>b.onclick=()=>setSort(b.dataset.sk));
-  el.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>enterDir(items[+b.dataset.open].name));
-  el.querySelectorAll('[data-preview]').forEach(b=>b.onclick=()=>{
-    const it=items[+b.dataset.preview];openFile(it.name,rawUrl(it.path));
-  });
-  // 跨域 download 属性会被浏览器忽略：取 blob 后用 objectURL 真正另存
-  el.querySelectorAll('a[data-dl]').forEach(a=>{
-    a.onclick=e=>{
-      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;
-      e.preventDefault();
-      const it=items[+a.dataset.dl];if(it)downloadUrl(a.href,it.name);
-    };
-  });
-  el.querySelectorAll('.row.folder').forEach(r=>r.onclick=e=>{
-    if(e.target.closest('.op'))return;enterDir(items[+r.dataset.idx].name);
-  });
-  el.querySelectorAll('.row:not(.folder)').forEach(r=>{
-    r.onclick=e=>{
-      if(e.target.closest('.op'))return;
-      el.querySelectorAll('.row.sel').forEach(x=>x.classList.remove('sel'));
-      r.classList.add('sel');
-    };
-    r.ondblclick=e=>{
-      if(e.target.closest('.op'))return;
-      const it=items[+r.dataset.idx];if(it)openFile(it.name,rawUrl(it.path));
-    };
-  });
-  el.querySelectorAll('.grid .card').forEach(c=>c.onclick=()=>{
-    const it=items[+c.dataset.idx];
-    if(it.type==='dir')enterDir(it.name);else openFile(it.name,rawUrl(it.path));
-  });
-}
-/* 真下载：raw 支持 CORS，取 blob 后交给浏览器另存 */
-async function downloadUrl(url,name){
-  try{
-    const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);
-    const blob=await r.blob(),obj=URL.createObjectURL(blob);
-    const a=document.createElement('a');a.href=obj;a.download=name;
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(obj),30000);
-  }catch(e){window.open(url,'_blank','noopener');}
-}
-
-async function load(){
-  clearErr();renderCrumb();
-  const listEl=document.getElementById('list');
-  listEl.innerHTML='<div class="loading">正在加载…</div>';
-  try{
-    if(!catalog){
-      catalog=await loadCatalog();
-      if(!catalog){catalog=await catalogFromApi();usingFallback=true;
-        showErr('静态目录索引暂不可用，已从 GitHub 实时读取。若读取失败，请稍后再试。');}
-    }
-    document.getElementById('indexTime').textContent=usingFallback?'实时读取':(catalog.generatedAt?'索引更新 '+fmtTime(catalog.generatedAt):'');
-    const items=itemsHere();
-    document.getElementById('count').textContent=items.length+' 项';
-    if(!items.length){
-      listEl.innerHTML='<div class="empty">'+ico('i-folder')+'<p>这个文件夹是空的</p><span>文件由管理员在后台上传后显示在这里</span></div>';
-      renderTree();return;
-    }
-    listEl.className=view==='list'?'panel':'panel';
-    listEl.innerHTML=view==='list'?renderList(items):renderGrid(items);
-    bindList(items);renderTree();
-  }catch(e){
-    listEl.innerHTML='<div class="empty">'+ico('i-file')+'<p>文件读取失败</p><span>'+esc(e.message)+'</span></div>';
-    showErr('无法读取文件：'+e.message+'。请稍后重试，或联系管理员。');
-  }
-}
-function enterDir(name){path=path?path+'/'+name:name;closePreview();closeDrawer();load();}
-
-/* 预览悬浮窗：拖标题栏或未放大的图片移动；关闭按钮 / Esc 关闭；背景页面仍可操作 */
-let pvDrag=null;
-document.addEventListener('pointerdown',e=>{
-  if(e.button!==0||e.target.closest('button,a'))return;
-  const pv=e.target.closest('#viewer .pv');
-  if(!pv)return;
-  const hd=e.target.closest('.viewer-hd'),onImg=!!e.target.closest('.viewer-bd img');
-  // 图片未放大时，按住图片本身即可移动窗口；放大后按住图片是平移图片
-  const dragImg=pv.classList.contains('pv-img')&&onImg&&!(pv.__zoom&&pv.__zoom.zoomed());
-  if(!hd&&!dragImg)return;
-  const r=pv.getBoundingClientRect();
-  pvDrag={pv,dx:e.clientX-r.left,dy:e.clientY-r.top};
-  pv.style.transform='none';pv.style.left=r.left+'px';pv.style.top=r.top+'px';
-  e.preventDefault();
-});
-document.addEventListener('pointermove',e=>{
-  if(!pvDrag)return;
-  const {pv,dx,dy}=pvDrag;
-  pv.style.left=Math.max(0,Math.min(innerWidth-pv.offsetWidth,e.clientX-dx))+'px';
-  pv.style.top=Math.max(0,Math.min(innerHeight-pv.offsetHeight,e.clientY-dy))+'px';
-});
-document.addEventListener('pointerup',()=>{pvDrag=null;});
-document.addEventListener('pointercancel',()=>{pvDrag=null;});
-function closePreview(){
-  hidePvMenu();
-  const v=document.getElementById('viewer');
-  if(!v)return;
-  v.innerHTML='';pvDrag=null;imgPan=null;
-}
-document.addEventListener('keydown',e=>{
-  if(e.key!=='Escape')return;
-  if(hidePvMenu())return;                       // Esc 先关菜单
-  if(document.querySelector('#viewer .pv'))closePreview();
-});
-
-/* 图片悬浮窗：右键图片弹出功能菜单（浏览器原生右键已被全站禁用） */
-let pvMenuTarget=null;
-function hidePvMenu(){
-  const m=document.getElementById('pvMenu');
-  if(!m||!m.classList.contains('show'))return false;
-  m.classList.remove('show');pvMenuTarget=null;return true;
-}
-function showPvMenu(e,img){
-  const pv=img.closest('.pv'),m=document.getElementById('pvMenu');
-  if(!pv||!m)return;
-  pvMenuTarget=pv;
-  const z=pv.__zoom;
-  m.innerHTML='<div class="mh">'+esc(img.alt||'图片')+' · '+(z?z.percent():'100%')+'</div>'
-    +'<button type="button" data-m="in"><span class="mi">＋</span>放大</button>'
-    +'<button type="button" data-m="out"><span class="mi">－</span>缩小</button>'
-    +'<button type="button" data-m="reset"><span class="mi">1:1</span>还原 100%</button>'
-    +'<hr>'
-    +'<button type="button" data-m="dl"><span class="mi">↓</span>下载图片</button>'
-    +'<button type="button" data-m="close"><span class="mi">×</span>关闭预览</button>';
-  m.classList.add('show');
-  m.style.left=Math.max(4,Math.min(innerWidth-m.offsetWidth-4,e.clientX+2))+'px';
-  m.style.top=Math.max(4,Math.min(innerHeight-m.offsetHeight-4,e.clientY+2))+'px';
-  m.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-    const a=b.dataset.m,target=pvMenuTarget;
-    hidePvMenu();
-    if(!target)return;
-    const zz=target.__zoom;
-    if(a==='in'&&zz)zz.by(1.25);
-    else if(a==='out'&&zz)zz.by(1/1.25);
-    else if(a==='reset'&&zz)zz.reset();
-    else if(a==='dl'){
-      const link=target.querySelector('a[download]');
-      if(link)downloadUrl(link.href,link.download);
-    }
-    else if(a==='close')closePreview();
-  });
-}
-document.addEventListener('contextmenu',e=>{
-  const img=e.target.closest('#viewer .pv-img .viewer-bd img');
-  if(img){e.preventDefault();showPvMenu(e,img);}
-  else hidePvMenu();
-},true);
-// 点图片以外任意位置关闭预览：按实际命中的 DOM 判断，放大后图片超视口也准确
-document.addEventListener('pointerdown',e=>{
-  const t=e.target;
-  if(t.closest&&t.closest('#pvMenu'))return;   // 菜单内不关
-  hidePvMenu();
-  if(e.button!==0)return;                      // 右键只关菜单，不关图片
-  const pv=document.querySelector('#viewer .pv-img');
-  if(!pv)return;                               // 非图片预览（PDF/文本）不适用
-  const onImg=t.closest&&t.closest('#viewer .pv-img .viewer-bd img');
-  if(!onImg)closePreview();
-},true);
-
-/* 悬浮窗图片：滚轮以光标为中心缩放，放大后拖动平移，双击还原 */
-let imgPan=null;
-function setupImgZoom(v){
-  const bd=v.querySelector('.viewer-bd'),img=bd.querySelector('img');
-  if(!img)return;
-  let s=1,tx=0,ty=0;
-  img.style.transformOrigin='0 0';
-  const apply=()=>{
-    img.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
-    bd.classList.toggle('zoomed',s>1);
-  };
-  // 供右键菜单调用：以图片中心为锚点缩放
-  const pv=v.querySelector('.pv');
-  pv.__zoom={
-    percent:()=>Math.round(s*100)+'%',
-    zoomed:()=>s>1,
-    by:f=>{
-      const r=img.getBoundingClientRect(),ax=r.width/2,ay=r.height/2;
-      const s2=Math.max(0.4,Math.min(8,s*f));
-      if(s2===s)return;
-      tx+=ax*(1-s2/s);ty+=ay*(1-s2/s);s=s2;
-      if(Math.abs(s-1)<0.01){s=1;tx=0;ty=0;}
-      apply();
-    },
-    reset:()=>{s=1;tx=0;ty=0;apply();}
-  };
-  bd.addEventListener('wheel',e=>{
-    e.preventDefault();                       // 滚轮只缩放图片，不滚背景
-    const r=img.getBoundingClientRect();
-    const s2=Math.max(0.4,Math.min(8,s*(e.deltaY<0?1.12:1/1.12)));
-    if(s2===s)return;
-    tx+=(e.clientX-r.left)*(1-s2/s);
-    ty+=(e.clientY-r.top)*(1-s2/s);
-    s=s2;
-    if(Math.abs(s-1)<0.01){s=1;tx=0;ty=0;}
-    apply();
-  },{passive:false});
-  img.addEventListener('dblclick',e=>{e.preventDefault();s=1;tx=0;ty=0;apply();});
-  img.addEventListener('pointerdown',e=>{
-    if(e.button!==0||s<=1)return;                // 右键留给功能菜单，不吞 contextmenu
-    imgPan={px:e.clientX,py:e.clientY,get tx(){return tx;},get ty(){return ty;},set:(x,y)=>{tx=x;ty=y;apply();}};
-    try{img.setPointerCapture(e.pointerId);}catch(err){}
-    e.preventDefault();
-  });
-  img.addEventListener('pointermove',e=>{
-    if(!imgPan)return;
-    imgPan.set(imgPan.tx+e.clientX-imgPan.px,imgPan.ty+e.clientY-imgPan.py);
-    imgPan.px=e.clientX;imgPan.py=e.clientY;
-  });
-  img.addEventListener('pointerup',()=>{imgPan=null;});
-  img.addEventListener('pointercancel',()=>{imgPan=null;});
-}
-
-/* 预览：图片 / PDF / Office / 文本，其余明确提示下载 */
-function openFile(name,url){
-  const kind=previewKind(url.split('?')[0]);let body='';
-  if(kind==='image'){
-    body='<img src="'+url+'" alt="'+esc(name)+'">'
-      +'<a href="'+url+'" download="'+esc(name)+'" hidden></a>';   // 右键菜单下载用
-  }else if(kind==='pdf'){
-    body='<iframe src="'+url+'" title="'+esc(name)+'" type="application/pdf"></iframe>'+
-      '<div class="fallback"><span>手机上看不清？</span><a href="'+url+'" target="_blank">新窗口打开</a><a href="'+url+'" download="'+esc(name)+'">下载文件</a></div>';
-  }else if(kind==='office'){
-    const viewer='https://view.officeapps.live.com/op/embed.aspx?src='+encodeURIComponent(url);
-    body='<iframe src="'+viewer+'" title="'+esc(name)+'"></iframe>'+
-      '<div class="fallback" id="officeFb"><span>预览加载较慢或无法显示时：</span><a href="'+url+'" target="_blank">新窗口打开</a><a href="'+url+'" download="'+esc(name)+'">下载文件</a></div>';
-  }else if(kind==='text'){
-    body='<pre id="txtBody">正在读取文本…</pre>';
-  }else{
-    body='<p class="viewer-tip">「'+esc(name)+'」暂不支持在线预览，请点右上角「下载」打开文件。</p>';
-  }
-  const v=document.getElementById('viewer');
-  // 图片不显示常驻工具条，功能走右键菜单；PDF/文本保留标题栏用于下载与关闭
-  const hd=kind==='image'?'':'<div class="viewer-hd"><div class="t">'+ico('i-file')+'<span>'+esc(name)+'</span></div>'
-    +'<a class="btn" href="'+url+'" download="'+esc(name)+'">'+ico('i-download')+'下载</a>'
-    +'<button type="button" class="pv-x" title="关闭 (Esc)">'+ico('i-close')+'</button></div>';
-  v.innerHTML='<div class="viewer"><div class="pv'+(kind==='image'?' pv-img':'')+'">'
-    +hd+'<div class="viewer-bd">'+body+'</div></div></div>';
-  if(kind!=='image')v.querySelector('.pv-x').onclick=closePreview;
-  if(kind==='image')setupImgZoom(v);
-  if(kind==='text'){
-    fetch(url).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.text();})
-      .then(t=>{const el=document.getElementById('txtBody');if(el)el.textContent=t.slice(0,200000);})
-      .catch(()=>{const el=document.getElementById('txtBody');if(el)el.textContent='文本读取失败，请下载后查看。';});
-  }
-  v.querySelectorAll('a[download]').forEach(a=>{a.onclick=e=>{e.preventDefault();downloadUrl(a.href,name);};});
-}
-
-/* 地址栏导航 */
-document.getElementById('navUp').onclick=()=>{
-  const i=path.lastIndexOf('/');
-  path=i<0?'':path.slice(0,i);
-  closePreview();load();
-};
-document.getElementById('navRefresh').onclick=()=>{closePreview();load();};
-
-/* 视图切换 */
-document.querySelectorAll('.vbtn').forEach(b=>b.onclick=()=>{
-  view=b.dataset.view;
-  try{localStorage.setItem('tixi-view',view);}catch(e){}
-  document.querySelectorAll('.vbtn').forEach(x=>x.classList.toggle('on',x.dataset.view===view));
-  load();
-});
-document.querySelectorAll('.vbtn').forEach(x=>x.classList.toggle('on',x.dataset.view===view));
-
-/* 左侧树：由目录索引构建 */
-function buildTreeNodes(){
-  const dirs=catalog.items.filter(it=>it.t==='d').map(it=>({name:it.n,path:it.p.substring(ROOT.length+1)}));
-  const map={},roots=[];
-  dirs.forEach(d=>{map[d.path]={...d,children:[]};});
-  dirs.forEach(d=>{
-    const node=map[d.path],i=d.path.lastIndexOf('/');
-    if(i<0)roots.push(node);else if(map[d.path.slice(0,i)])map[d.path.slice(0,i)].children.push(node);else roots.push(node);
-  });
-  const sortRec=a=>{a.sort((x,y)=>x.name.localeCompare(y.name,'zh-CN'));a.forEach(n=>sortRec(n.children));};
-  sortRec(roots);return roots;
-}
-function renderTreeItems(nodes,container){
-  nodes.forEach(n=>{
-    const item=document.createElement('div');item.className='tree-item'+(path===n.path?' active':'');
-    const hasKids=n.children&&n.children.length;
-    item.innerHTML='<span class="tw">'+(hasKids?ico('i-right','ar'):'')+'</span>'+ico('i-folder','fld')+'<span class="tx">'+esc(n.name)+'</span>';
-    item.onclick=()=>{path=n.path;closePreview();closeDrawer();load();};
-    container.appendChild(item);
-    const arrow=item.querySelector('.ar');
-    if(hasKids){
-      const kids=document.createElement('div');kids.className='tree-children hidden';
-      renderTreeItems(n.children,kids);
-      item.after(kids);
-      arrow.onclick=e=>{e.stopPropagation();kids.classList.toggle('hidden');arrow.classList.toggle('open');};
-    }
-  });
-}
-function renderTree(){
-  const el=document.getElementById('tree');
-  el.innerHTML='';
-  const root=document.createElement('div');root.className='tree-item'+(path===''?' active':'');
-  root.innerHTML='<span class="tw"></span>'+ico('i-home','fld')+'<span class="tx">全部文件</span>';
-  root.onclick=()=>{path='';closePreview();closeDrawer();load();};
-  el.appendChild(root);
-  renderTreeItems(buildTreeNodes(),el);
-  const active=el.querySelector('.tree-item.active');
-  if(active&&active!==root){let p=active.parentElement;while(p&&p.classList&&p.classList.contains('tree-children')){p.classList.remove('hidden');const prev=p.previousElementSibling;if(prev)prev.querySelector('.ar')?.classList.add('open');p=p.parentElement;}}
-}
-load();
-
-/* 空闲 60 秒自动返回首页，最后 10 秒提示 */
-(function(){
-  const IDLE=60000,TIP=10000;
-  const tip=document.getElementById('idleTip'),sec=document.getElementById('idleSec'),stay=document.getElementById('idleStay');
-  let jumpTimer=null,tipTimer=null,tickTimer=null;
-  function clear(){
-    clearTimeout(jumpTimer);clearTimeout(tipTimer);clearInterval(tickTimer);
-    jumpTimer=tipTimer=tickTimer=null;
-    tip.classList.remove('show');
-  }
-  function arm(){
-    clear();
-    jumpTimer=setTimeout(()=>{location.href='./';},IDLE);
-    tipTimer=setTimeout(()=>{
-      let n=TIP/1000;
-      sec.textContent=n;
-      tip.classList.add('show');
-      tickTimer=setInterval(()=>{
-        n--;
-        if(n<=0){clearInterval(tickTimer);tickTimer=null;return;}
-        sec.textContent=n;
-      },1000);
-    },IDLE-TIP);
-  }
-  let last=0;
-  const active=e=>{
-    if(e&&tip.contains(e.target))return;
-    const n=Date.now();if(n-last<800)return;last=n;arm();
-  };
-  ['pointerdown','pointermove','keydown','wheel','touchstart','scroll'].forEach(ev=>{
-    window.addEventListener(ev,active,{passive:true});
-  });
-  stay.addEventListener('click',e=>{e.stopPropagation();arm();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();else arm();});
-  arm();
-})();
-</script>
+<noscript><p>请启用 JavaScript 后使用文件库。</p></noscript>
+<script type="module" src="assets/browse.mjs"></script>
 </body>
 </html>
