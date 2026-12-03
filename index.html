@@ -1,434 +1,129 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>森茂科技 · 体系文件管理平台</title>
 <meta name="description" content="森茂科技体系文件数字化管理平台，质量认证文件集中归档、在线预览、随时调阅。">
-<link rel="icon" href="assets/logo.png" type="image/png">
-<style>
-:root{
-  --bg0:#06131F; --bg1:#0A2130; --bg2:#0D2A3A;
-  --panel:rgba(10,36,51,.78); --panel2:rgba(8,29,42,.9);
-  --line:rgba(22,224,176,.20); --line2:rgba(126,172,200,.15);
-  --green:#16E0B0; --green2:#16B898; --green-dim:#0E8C76;
-  --blue:#4CA8F5; --amber:#F5B94C;
-  --txt:#D9EBF3; --dim:#83A8BC; --dim2:#52758C;
-  --steel:#1F4E79; --ink:#1B2733; --gline:#DCE3EA; --light:#F5F7F9;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg0);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+<link rel="icon" href="assets/logo.png" type="image/png"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:#E8F6F2;line-height:1.6;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;cursor:pointer}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
-.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:middle}
+img{display:block;max-width:100%}
+.wrap{width:min(1180px,92vw);margin:0 auto}
+.top{height:68px;display:flex;align-items:center;gap:14px;position:relative;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:.3px}
+.brand .brand-logo{display:block;width:112px;height:auto;flex-shrink:0}
+.brand em{font-style:normal;font-size:11px;font-weight:500;opacity:.55;letter-spacing:1px;padding-left:10px;margin-left:4px;border-left:1px solid currentColor}
+.top .sp{flex:1}
+.nav{display:flex;gap:8px;align-items:center}
+.nav a{padding:8px 15px;border-radius:999px;font-size:13px;font-weight:600;transition:.25s}
+.hero{position:relative;overflow:hidden;background:#070B18}
 
-/* 顶栏 */
-.topbar{height:60px;background:rgba(6,19,31,.94);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 30px;gap:12px;position:sticky;top:0;z-index:50;backdrop-filter:blur(10px)}
-.topbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--green),transparent);opacity:.45}
-.brand{display:flex;align-items:center;gap:10px}
-.brand img{width:72px;height:auto;display:block}
-.brand-name{font-size:16px;font-weight:600;letter-spacing:.4px;white-space:nowrap}
-.brand-div{width:1px;height:22px;background:var(--line2);margin:0 4px}
-.brand-sub{font-size:12px;color:var(--dim);white-space:nowrap;letter-spacing:.5px}
-.spacer{flex:1}
-.sys-state{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--dim);letter-spacing:.4px;white-space:nowrap}
-.dot-live{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green);animation:pulse 2.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-.sys-clock{font-size:12px;color:var(--dim);margin-left:16px;white-space:nowrap}
-.nav{display:flex;align-items:center;gap:3px;margin-left:20px}
-.nav a{height:32px;padding:0 12px;display:inline-flex;align-items:center;font-size:13px;color:var(--dim);border-radius:3px;transition:.15s}
-.nav a:hover{color:var(--green);background:rgba(22,224,176,.07)}
-.nav a.on{color:var(--green)}
-.nav a.act{border:1px solid var(--line);color:var(--txt);padding:0 11px}
-.nav a.act:hover{border-color:var(--green);color:var(--green)}
-.menu-btn{display:none;width:36px;height:36px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:3px;background:transparent;color:var(--txt)}
-.nav-mask{display:none;position:fixed;inset:60px 0 0;background:rgba(3,12,20,.6);z-index:49}
-.nav.open{display:flex;position:fixed;top:60px;left:0;right:0;flex-direction:column;align-items:stretch;background:#081D2C;border-bottom:1px solid var(--line);padding:8px 14px 14px;gap:2px;margin:0;box-shadow:0 12px 30px rgba(0,0,0,.4)}
-.nav.open a{height:44px;padding:0 12px}
-.nav-mask.show{display:block}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(7,11,24,.94) 0%,rgba(7,11,24,.72) 40%,rgba(7,11,24,.12) 100%)}
+.hero-in{width:min(1180px,92vw);margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:78px 0 96px;position:relative;z-index:2}
+.hero-in h1,.hero-in .kicker,.hero-in .lead{text-shadow:0 2px 20px rgba(0,0,0,.65)}
+.kicker{font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.kicker::before{content:"";width:26px;height:2px;background:currentColor;opacity:.7}
+h1{font-size:clamp(34px,4.2vw,56px);line-height:1.12;letter-spacing:-2px;font-weight:800}
+h1 b,h1 i{display:block;white-space:nowrap}
+h1 i{font-style:normal;font-weight:300;opacity:.78}
+.lead{font-size:15px;line-height:1.85;max-width:530px;margin:24px 0 32px;opacity:.78}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{height:46px;padding:0 22px;display:inline-flex;align-items:center;gap:10px;border-radius:999px;font-size:14px;font-weight:700;transition:.25s;border:1px solid transparent}
+.btn:hover{transform:translateY(-2px)}
+.btn.p{background:linear-gradient(90deg,#24DEC0,#6CC9FF);color:#04121A;box-shadow:0 10px 28px rgba(36,222,192,.28)}
+.btn.s{border-color:rgba(180,230,255,.4);background:transparent;opacity:.8}
+.hero{isolation:isolate}
+#rings-background{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:#20262d}
+#rings-background canvas,#rings-poster{display:block;width:100%;height:100%}
+#rings-poster{position:absolute;inset:0;z-index:1;object-fit:cover;object-position:68% center}
+#rings-poster[hidden]{display:none}
+.hero-in{min-height:clamp(430px,62vh,600px)}
+.hero .stats,.hero .card{background:rgba(9,20,31,.90)}
+.hero footer{background:rgba(7,15,26,.88);opacity:1}
+@media(max-width:900px){.hero-in{grid-template-columns:1fr;min-height:clamp(530px,73svh,690px);align-items:start}.hero-copy{max-width:530px}.hero#hero::after{background:linear-gradient(180deg,rgba(7,11,24,.92) 0,rgba(7,11,24,.83) 310px,rgba(7,11,24,.15) 530px,rgba(7,11,24,.76) 780px)}}
+.stats{width:min(1180px,92vw);margin:0 auto;padding:26px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;position:relative;z-index:2;background:rgba(255,255,255,.035);border:1px solid rgba(120,230,220,.14);border-radius:16px;backdrop-filter:blur(10px)}
+.stat{padding:18px 20px}
+.stat+.stat{border-left:1px solid rgba(120,230,220,.12)}
+.stat .n{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1px;color:#A6F6E5}
+.stat .n small{font-size:15px;margin-left:3px}
+.stat .t{font-size:12px;opacity:.62;margin-top:10px;letter-spacing:.5px}
+.caps{width:min(1180px,92vw);margin:0 auto;padding:80px 0 96px;position:relative;z-index:2}
+.sec-hd{margin-bottom:36px}
+.sec-hd .k{font-size:11px;letter-spacing:3px;font-weight:800;margin-bottom:12px;color:#24DEC0}
+.sec-hd h2{font-size:clamp(26px,3.3vw,40px);letter-spacing:-1px;font-weight:800}
+.sec-hd p{margin-top:10px;opacity:.65;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{padding:26px;position:relative;overflow:hidden;transition:.35s;background:rgba(255,255,255,.045);border:1px solid rgba(120,230,220,.14);border-radius:16px;backdrop-filter:blur(8px)}
+.card:hover{transform:translateY(-6px);border-color:rgba(36,222,192,.5)}
+.card .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;margin-bottom:20px;background:rgba(36,222,192,.12);color:#24DEC0}
+.card h3{font-size:17px;font-weight:700;margin-bottom:10px}
+.card p{font-size:13px;line-height:1.75;opacity:.68}
+footer{padding:30px 0;border-top:1px solid rgba(120,230,220,.14);font-size:12px;opacity:.6;position:relative;z-index:2;color:#8CA9B8}
+.foot-in{width:min(1180px,92vw);margin:0 auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.foot-in .sp{flex:1}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
 
-/* 主视觉 */
-.hero{position:relative;overflow:hidden;padding:58px 30px 32px;background:radial-gradient(ellipse 80% 70% at 72% 40%,rgba(22,184,152,.10),transparent 70%),linear-gradient(180deg,#06131F,#081C2B)}
-.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(126,172,200,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(126,172,200,.045) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,#000,transparent 92%)}
-.hero-in{position:relative;max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1.02fr .98fr;gap:30px;align-items:center}
-.hero-logo{width:158px;height:auto;display:block;margin-bottom:26px}
-.eyebrow{display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:2.6px;color:var(--green);font-weight:700;margin-bottom:16px}
-.eyebrow::before{content:"";width:24px;height:1px;background:var(--green)}
-.eyebrow .ver{border:1px solid var(--line);padding:1px 7px;color:var(--dim);letter-spacing:1px;font-size:10px}
-.hero h1{font-size:42px;line-height:1.3;font-weight:700;letter-spacing:-1px;margin:0 0 16px}
-.hero h1 em{font-style:normal;color:var(--green)}
-.hero p.lead{font-size:15px;line-height:1.85;color:var(--dim);max-width:500px;margin:0 0 26px}
-.cta{display:flex;gap:11px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 20px;border-radius:3px;font-size:14px;font-weight:600;transition:.15s;border:1px solid transparent;white-space:nowrap}
-.btn-main{background:var(--green);color:#04231C;box-shadow:0 0 22px rgba(22,224,176,.22)}
-.btn-main:hover{background:#32EBC0;box-shadow:0 0 30px rgba(22,224,176,.36)}
-.btn-ghost{background:rgba(255,255,255,.03);color:var(--txt);border-color:var(--line2)}
-.btn-ghost:hover{border-color:var(--green);color:var(--green)}
-.btn .ic{width:16px;height:16px}
 
-/* 场景视觉：单层图 + 极缓慢镜头呼吸，不扭曲主体 */
-.visual{position:relative;width:100%;display:flex;align-items:center;justify-content:center}
-.flowwrap{position:relative;width:100%;max-width:600px;aspect-ratio:3/2;isolation:isolate}
-.flowwrap img{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;
-  -webkit-mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 38%,rgba(0,0,0,.8) 70%,transparent 92%);
-  mask-image:radial-gradient(ellipse 62% 62% at 50% 50%,#000 38%,rgba(0,0,0,.8) 70%,transparent 92%);
-  animation:flowBreath 30s ease-in-out infinite alternate}
-/* Hero 仰视图：叶片铺满四周，遮罩放宽避免切掉叶片 */
-.flowwrap::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse 66% 66% at 50% 50%,transparent 52%,rgba(6,19,31,.5) 80%,#06131F 100%)}
-/* 实景照片：做成带圆角的图片卡片，边界是设计的一部分，不做隐性融合 */
-.visual-hero{aspect-ratio:3/2;border-radius:14px;overflow:hidden;
-  border:1px solid rgba(126,172,200,.16);
-  box-shadow:0 26px 70px -18px rgba(0,0,0,.78)}
-.visual-hero img{
-  -webkit-mask-image:none;mask-image:none;
-  inset:0;width:100%;height:100%;object-fit:cover;animation:none;
-  filter:saturate(.93) contrast(1.04) brightness(.96)}
-.visual-hero::after{display:none}
-@keyframes flowBreath{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.045) translate(-.6%,.4%)}}
-
-/* 大屏 */
-.screen-wrap{max-width:1280px;margin:0 auto;padding:0 30px 56px;position:relative}
-.screen-hd{display:flex;align-items:center;gap:12px;margin:0 0 14px;flex-wrap:wrap}
-.screen-hd .bar{width:3px;height:15px;background:var(--green);box-shadow:0 0 8px var(--green)}
-.screen-hd h2{font-size:15px;font-weight:600;margin:0;letter-spacing:.5px}
-.screen-hd .sub{font-size:11px;color:var(--dim2);letter-spacing:1.4px}
-.screen-hd .right{margin-left:auto;font-size:11px;color:var(--dim2);letter-spacing:.8px}
-.screen{display:grid;grid-template-columns:232px minmax(0,1fr) 290px;gap:12px}
-.pane{border:1px solid var(--line2);background:var(--panel);position:relative;overflow:hidden}
-.pane::before,.pane::after{content:"";position:absolute;width:10px;height:10px;border-color:var(--green);opacity:.7;pointer-events:none}
-.pane::before{left:-1px;top:-1px;border-left:1px solid;border-top:1px solid}
-.pane::after{right:-1px;bottom:-1px;border-right:1px solid;border-bottom:1px solid}
-.pane-hd{height:36px;padding:0 13px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line2);background:rgba(255,255,255,.018);font-size:12px;color:var(--txt);font-weight:600;letter-spacing:.4px}
-.pane-hd .ic{width:14px;height:14px;color:var(--green)}
-.pane-hd .en{margin-left:auto;font-size:9px;color:var(--dim2);letter-spacing:1.2px;font-weight:400}
-
-/* 左：文件分类 */
-.cat{padding:8px 0}
-.cat-row{display:flex;align-items:center;gap:9px;padding:10px 13px;font-size:13px;color:var(--dim);border-left:2px solid transparent}
-.cat-row .ic{width:15px;height:15px;color:var(--green-dim)}
-.cat-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--txt)}
-.cat-row .n{font-size:12px;color:var(--green);font-family:ui-monospace,monospace}
-.cat-row.on{background:linear-gradient(90deg,rgba(22,224,176,.12),transparent);border-left-color:var(--green)}
-.cat-row.on .nm{color:var(--green);font-weight:600}
-.cat-bar{height:3px;background:rgba(126,172,200,.12);margin:0 13px 12px;border-radius:2px;overflow:hidden}
-.cat-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green-dim),var(--green));border-radius:2px}
-.cat-foot{border-top:1px solid var(--line2);margin-top:4px;padding:12px 13px;font-size:11px;color:var(--dim2);line-height:1.8}
-.cat-foot b{color:var(--green);font-family:ui-monospace,monospace;font-weight:600}
-
-/* 中：场景 + 标注 */
-.scene{position:relative;min-height:344px;background:radial-gradient(ellipse 70% 60% at 50% 52%,rgba(22,184,152,.08),transparent 72%)}
-.scene .flowwrap{max-width:none;position:absolute;inset:0;aspect-ratio:auto}
-.scene .flowwrap img{inset:-6%;width:112%;height:112%}
-.scene .grid-line{position:absolute;inset:0;background-image:linear-gradient(rgba(126,172,200,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(126,172,200,.05) 1px,transparent 1px);background-size:28px 28px;pointer-events:none}
-/* 光斑：沿图中线路一段段汇入中心建筑 */
-.flow-layer{position:absolute;inset:-6%;width:112%;height:112%;z-index:2;pointer-events:none}
-.scene-flow{width:100%;height:100%;display:block;overflow:visible;mix-blend-mode:screen}
-.scene-flow path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.scene-flow .flow-dot{will-change:transform}
-
-/* 右：数据面板 */
-.side-pane{padding-bottom:4px}
-.metric{display:flex;align-items:center;gap:9px;padding:9px 13px;border-bottom:1px solid rgba(126,172,200,.08);font-size:12px}
-.metric:last-child{border-bottom:0}
-.metric .ic{width:14px;height:14px;color:var(--green-dim)}
-.metric .nm{flex:1;color:var(--dim)}
-.metric .v{font-family:ui-monospace,monospace;color:var(--green);font-size:13px;font-weight:600}
-.metric.warn .v{color:var(--amber)}
-.sub-hd{padding:9px 13px 4px;font-size:11px;color:var(--dim2);letter-spacing:.6px;display:flex;align-items:center;gap:8px}
-.sub-hd .tabs{margin-left:auto;display:flex;gap:4px}
-.sub-hd .tabs span{font-size:10px;padding:1px 6px;border:1px solid var(--line2);color:var(--dim2)}
-.sub-hd .tabs span.on{border-color:var(--line);color:var(--green)}
-.bars{display:flex;align-items:flex-end;gap:4px;height:76px;padding:6px 13px 10px}
-.bars i{flex:1;background:linear-gradient(180deg,var(--green),rgba(22,184,152,.18));display:block;opacity:.8;min-height:3px}
-.bars i:nth-child(3n){background:linear-gradient(180deg,var(--blue),rgba(76,168,245,.16))}
-.bars-x{display:flex;justify-content:space-between;padding:0 13px 10px;font-size:9px;color:var(--dim2);font-family:ui-monospace,monospace}
-.feed{padding:0 13px 8px}
-.feed-row{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid rgba(126,172,200,.08);font-size:11px;align-items:flex-start}
-.feed-row:last-child{border-bottom:0}
-.feed-row .st{width:5px;height:5px;border-radius:50%;background:var(--green);margin-top:6px;flex-shrink:0}
-.feed-row .st.b{background:var(--blue)}
-.feed-row .st.a{background:var(--amber)}
-.feed-row .tx{flex:1;min-width:0;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.feed-row .tm{color:var(--dim2);font-family:ui-monospace,monospace;font-size:10px;flex-shrink:0}
-
-/* 底部数字带 */
-.strip{max-width:1280px;margin:0 auto;padding:0 30px 58px}
-.strip-in{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line2);background:var(--panel2)}
-.strip-item{padding:20px 22px;border-right:1px solid var(--line2);position:relative}
-.strip-item:last-child{border-right:0}
-.strip-item .n{font-size:30px;font-weight:700;color:#fff;line-height:1.1;font-family:ui-monospace,monospace;letter-spacing:-1px}
-.strip-item .n small{font-size:13px;color:var(--green);margin-left:3px;letter-spacing:0}
-.strip-item .t{font-size:12px;color:var(--dim);margin-top:7px;letter-spacing:.6px}
-.strip-item .corner{position:absolute;top:9px;right:11px;font-size:9px;color:var(--dim2);font-family:ui-monospace,monospace}
-
-/* 通用浅色区块 */
-.sec{background:var(--light);color:var(--ink)}
-.sec-in{max-width:1200px;margin:0 auto;padding:62px 30px}
-.sec-hd{margin-bottom:28px}
-.sec-hd .k{font-size:11px;letter-spacing:2.2px;color:var(--green-dim);font-weight:700;margin-bottom:9px}
-.sec-hd h2{font-size:26px;font-weight:700;margin:0 0 8px;letter-spacing:-.4px}
-.sec-hd p{font-size:14px;color:#64748B;margin:0}
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-.card{background:#fff;border:1px solid var(--gline);border-radius:4px;padding:24px 20px 22px;position:relative;overflow:hidden}
-.card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--green2);transform:scaleX(0);transform-origin:left;transition:transform .2s}
-.card:hover::before{transform:scaleX(1)}
-.card .ci{width:38px;height:38px;border:1px solid #CDE9E2;background:#F0FAF7;border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--green-dim);margin-bottom:16px}
-.card .ci .ic{width:20px;height:20px}
-.card h3{font-size:15px;font-weight:600;margin:0 0 8px}
-.card p{font-size:13px;color:#64748B;line-height:1.75;margin:0}
-
-/* 底部引导 */
-.band{background:linear-gradient(120deg,#0A2130,#0D3240);color:#fff;padding:46px 30px;text-align:center;border-top:1px solid var(--line)}
-.band h2{font-size:23px;font-weight:600;margin:0 0 8px}
-.band p{color:#8FB2C5;font-size:13px;margin:0 0 22px}
-.band .btn-main{margin:0 auto}
-.footer{background:#05121E;color:#6F8CA1;padding:24px 30px;font-size:12px}
-.footer-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.footer img{width:48px;opacity:.8}
-.footer .sp{flex:1}
-.footer a{color:#9BB6C8}
-.footer a:hover{color:var(--green)}
-.footer .demo{font-size:11px;color:#4A687C}
-
-@media(max-width:1020px){
-  .screen{grid-template-columns:1fr 1fr}
-  .scene{grid-column:1/-1;grid-row:1;min-height:280px}
+.kicker{color:#6FEBD2}h1 i{background:linear-gradient(90deg,#24DEC0,#79C7FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:#9AB7C8}
+@media(max-width:900px){
+ .hero-in{grid-template-columns:1fr;padding-top:52px;gap:36px}
+ .visual{min-height:260px}
+ .stats,.grid{grid-template-columns:repeat(2,1fr)}
+ .nav a:first-child{display:none}
+ .hero::after{background:linear-gradient(180deg,rgba(7,11,24,.92) 0%,rgba(7,11,24,.72) 60%,rgba(7,11,24,.30) 100%)}
 }
-@media(max-width:720px){
-  .topbar{padding:0 14px;height:60px}
-  .brand img{width:62px}
-  .brand-name{font-size:14px}
-  .brand-sub,.brand-div,.sys-clock,.sys-state{display:none}
-  .menu-btn{display:inline-flex}
-  .nav{display:none}
-  .nav-mask{inset:60px 0 0}
-  .nav.open{top:60px}
-  .hero{padding:38px 16px 22px}
-  .hero-in{grid-template-columns:1fr;gap:12px}
-  .visual{order:2}
-  .hero-logo{width:132px;margin-bottom:20px}
-  .eyebrow{font-size:10px;letter-spacing:1.8px}
-  .hero h1{font-size:27px;letter-spacing:-.5px}
-  .hero p.lead{font-size:13.5px;line-height:1.8;margin-bottom:22px}
-  .cta{gap:9px}
-  .btn{height:44px;padding:0 15px;font-size:13px}
-  .cta .btn{flex:1 1 100%}
-  .visual{margin-top:12px}
-  .flowwrap{max-width:100%}
-  .flowwrap img{inset:-12%;width:124%;height:124%}
-  .screen-wrap{padding:0 12px 36px}
-  .screen-hd .right{display:none}
-  .screen{grid-template-columns:1fr;gap:10px}
-  .scene{grid-column:auto;grid-row:auto;min-height:220px}
-  .scene .flowwrap img{inset:-8%;width:116%;height:116%}
-  .flow-layer{inset:-8%;width:116%;height:116%}
-  .strip{padding:0 12px 38px}
-  .strip-in{grid-template-columns:1fr 1fr}
-  .strip-item{padding:16px;border-bottom:1px solid var(--line2)}
-  .strip-item:nth-child(2n){border-right:0}
-  .strip-item:nth-last-child(-n+2){border-bottom:0}
-  .strip-item .n{font-size:24px}
-  .sec-in{padding:44px 16px}
-  .sec-hd h2{font-size:22px}
-  .cards{grid-template-columns:1fr;gap:10px}
-  .card{padding:18px 16px}
-  .card .ci{margin-bottom:12px}
-  .band{padding:36px 16px}
-  .footer{padding:20px 16px}
-  .footer .sp{flex-basis:100%;height:0}
-}
-@media(prefers-reduced-motion:reduce){
-  .flowwrap img,.dot-live{animation:none}
-  html{scroll-behavior:auto}
-}
-/* 禁用右键菜单 / 手机长按菜单（输入框除外） */
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 html{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 img,a{-webkit-user-drag:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text}
-</style>
-</head>
-<body>
+</style></head><body>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
-<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 13h6M9 17h6"/></symbol>
-<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10 6-10-6z"/><circle cx="12" cy="12" r="2.5"/></symbol>
-<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 8.7-8 11-4.6-2.3-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/></symbol>
-<symbol id="i-mobile" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></symbol>
-<symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></symbol>
-<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-<symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
-<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
-<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
-<symbol id="i-layer" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
-</defs></svg>
-
-<header class="topbar">
-  <a href="./" class="brand" aria-label="森茂科技首页">
-    <img src="assets/logo.png" alt="森茂科技">
-    <span class="brand-name">森茂科技</span>
-    <span class="brand-div"></span>
-    <span class="brand-sub">体系文件管理平台</span>
-  </a>
-  <div class="spacer"></div>
-  <span class="sys-state"><i class="dot-live"></i>系统运行中</span>
-  <span class="sys-clock mono" id="clock">----/--/-- --:--:--</span>
-  <nav class="nav" id="nav">
-    <a href="./" class="on">首页</a>
-    <a href="browse.html">文件库</a>
-    <a href="admin/" class="act">管理后台</a>
-  </nav>
-  <button class="menu-btn" id="menuBtn" aria-label="打开菜单"><svg class="ic"><use href="#i-menu"></use></svg></button>
+<section class="hero" id="hero">
+<div id="rings-background" aria-hidden="true"><img id="rings-poster" alt="" src="assets/rings/poster.png"></div>
+<header class="top wrap">
+ <a class="brand" href="./" aria-label="森茂科技首页"><img class="brand-logo" id="brand-logo" src="assets/logo-dark.png" width="320" height="134" alt="森茂科技"></a>
+ <span class="sp"></span>
+ <nav class="nav" aria-label="主导航"><a href="./" aria-current="page">首页</a><a href="browse.html">文件库</a><a href="admin/">管理后台</a></nav>
 </header>
-<div class="nav-mask" id="navMask"></div>
-
-<section class="hero">
-  <div class="hero-in">
-    <div>
-      <img class="hero-logo" src="assets/logo-dark.png" alt="森茂科技">
-      <div class="eyebrow">QUALITY DOCUMENT SYSTEM <span class="ver">V2.6</span></div>
-      <h1>让每一份体系文件<br><em>有据可查，随处可调</em></h1>
-      <p class="lead">森茂科技体系文件数字化管理平台。集中归档质量认证文件，按目录逐级检索，手机、电脑均可在线预览与下载——文件在哪里，答案就在哪里。</p>
-      <div class="cta">
-        <a class="btn btn-main" href="browse.html"><svg class="ic"><use href="#i-folder"></use></svg>进入文件库<svg class="ic"><use href="#i-arrow"></use></svg></a>
-        <a class="btn btn-ghost" href="admin/">管理后台<svg class="ic"><use href="#i-external"></use></svg></a>
-      </div>
-    </div>
-    <div class="visual">
-      <div class="flowwrap visual-hero" aria-hidden="true">
-        <img class="f1" src="assets/hero-wind.webp" alt="">
-      </div>
-    </div>
+<main>
+ <section class="hero-in">
+  <div class="hero-copy reveal in">
+   <div class="kicker">森茂科技 · 数字档案</div>
+   <h1><b>让每一份体系文件</b><i>有据可查，随处可调</i></h1>
+   <p class="lead">森茂科技体系文件数字化管理平台。集中归档质量认证文件，按目录逐级检索，手机、电脑均可在线预览与下载——文件在哪里，答案就在哪里。</p>
+   <div class="cta"><a class="btn p" href="browse.html">进入文件库 →</a><a class="btn s" href="admin/">管理后台</a></div>
   </div>
+   </section>
+ <section class="stats">
+  <div class="stat"><div class="n" data-n="1286">0</div><div class="t">受控文件总数</div></div>
+  <div class="stat"><div class="n" data-n="12" data-s=" 级">0</div><div class="t">归档目录层级</div></div>
+  <div class="stat"><div class="n" data-n="93.6" data-d="1" data-s="%">0</div><div class="t">文件受控覆盖率</div></div>
+  <div class="stat"><div class="n" data-n="7" data-s="×24h">0</div><div class="t">开放调阅时间</div></div>
+ </section>
+ <section class="caps">
+  <div class="sec-hd reveal"><div class="k">CORE CAPABILITIES</div><h2>为体系文件管理而设计</h2><p>不做通用网盘，只解决质量文件的归档、检索与调阅。</p></div>
+  <div class="grid">
+   <article class="card reveal"><div class="ic">▣</div><h3>目录逐级归档</h3><p>按体系文件编码与部门分类建立目录树，层级展开即可定位，不用记文件名。</p></article>
+   <article class="card reveal"><div class="ic">◉</div><h3>在线预览</h3><p>PDF、图片与 Office 文档直接在浏览器打开，手机上也能看，不必先下载到本地。</p></article>
+   <article class="card reveal"><div class="ic">◇</div><h3>受控访问</h3><p>公开只读浏览与授权编辑分离，文件改动留痕在版本库，可追溯。</p></article>
+   <article class="card reveal"><div class="ic">▤</div><h3>移动优先</h3><p>车间、办公室、外出审核——手机端完整适配，打开即可调阅文件。</p></article>
+  </div>
+ </section>
+</main>
+<footer><div class="foot-in"><span>森茂科技 · 体系文件管理平台</span><span class="sp"></span><span>ISO 9001 · SM-102001</span></div></footer>
 </section>
-
-<div class="screen-wrap">
-  <div class="screen-hd">
-    <span class="bar"></span>
-    <h2>文件管理总览</h2>
-    <span class="sub">DOCUMENT OVERVIEW</span>
-  </div>
-  <div class="screen">
-    <!-- 左：分类 -->
-    <div class="pane">
-      <div class="pane-hd"><svg class="ic"><use href="#i-layer"></use></svg>文件分类<span class="en">CATEGORY</span></div>
-      <div class="cat">
-        <div class="cat-row on"><svg class="ic"><use href="#i-archive"></use></svg><span class="nm">质量手册</span><span class="n">046</span></div>
-        <div class="cat-bar"><i style="width:78%"></i></div>
-        <div class="cat-row"><svg class="ic"><use href="#i-file"></use></svg><span class="nm">程序文件</span><span class="n">168</span></div>
-        <div class="cat-bar"><i style="width:62%"></i></div>
-        <div class="cat-row"><svg class="ic"><use href="#i-file"></use></svg><span class="nm">作业指导书</span><span class="n">312</span></div>
-        <div class="cat-bar"><i style="width:88%"></i></div>
-        <div class="cat-row"><svg class="ic"><use href="#i-file"></use></svg><span class="nm">记录表单</span><span class="n">342</span></div>
-        <div class="cat-bar"><i style="width:71%"></i></div>
-        <div class="cat-row"><svg class="ic"><use href="#i-file"></use></svg><span class="nm">管理制度</span><span class="n">418</span></div>
-        <div class="cat-bar"><i style="width:55%"></i></div>
-        <div class="cat-foot">当前体系 <b>ISO 9001</b><br>文件编码规则 <b>SM-102001</b></div>
-      </div>
-    </div>
-
-    <!-- 中：场景 -->
-    <div class="pane scene">
-      <div class="grid-line"></div>
-      <div class="flowwrap" aria-hidden="true">
-        <img class="f1" src="assets/dashboard-scene.webp" alt="">
-      </div>
-      <div class="flow-layer" aria-hidden="true">
-        <svg class="scene-flow" viewBox="0 0 1400 849" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs><radialGradient id="flowScatter"><stop offset="0" stop-color="#B4FFE7" stop-opacity=".32"/><stop offset=".26" stop-color="#2EEBBB" stop-opacity=".16"/><stop offset=".60" stop-color="#16E0B0" stop-opacity=".055"/><stop offset="1" stop-color="#16E0B0" stop-opacity="0"/></radialGradient><radialGradient id="flowCore"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".96"/><stop offset=".42" stop-color="#F2FFFB" stop-opacity=".82"/><stop offset=".75" stop-color="#B6FFE8" stop-opacity=".30"/><stop offset="1" stop-color="#8CFFDC" stop-opacity="0"/></radialGradient><radialGradient id="flowHalo"><stop offset="0" stop-color="#F2FFFB" stop-opacity=".85"/><stop offset=".30" stop-color="#6BFFD8" stop-opacity=".55"/><stop offset=".70" stop-color="#20E6B8" stop-opacity=".20"/><stop offset="1" stop-color="#16E0B0" stop-opacity="0"/></radialGradient></defs>
-        <!-- cyan0 -->
-        <g class="flow-dot" opacity="0"><animateMotion path="M429 330 C430 331 431 333 434 335 C437 337 441 341 445 344 C449 346 453 349 457 351 C461 353 465 355 469 357 C473 359 477 361 481 364 C485 367 488 370 491 373 C494 376 497 380 500 384 C502 388 505 392 507 396 C510 400 512 403 515 407 C518 411 521 414 525 417 C528 420 532 423 536 425 C540 428 544 430 548 432 C552 434 556 436 560 439 C564 441 569 443 573 445 C577 448 580 450 584 453 C588 455 592 457 596 459 C600 460 604 461 608 462 C612 464 617 464 621 466 C625 467 629 468 634 469 C638 471 643 473 646 474 C649 475 651 476 652 476" keyPoints="0;0;1;1" keyTimes="0;0.02;0.0467;1" calcMode="linear" begin="0.2s" dur="10.0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.022;0.0467;0.062;1" begin="0.2s" dur="10.0s" repeatCount="indefinite"/><circle r="248" fill="url(#flowScatter)"/><circle r="92" fill="url(#flowHalo)"/><circle r="30" fill="url(#flowCore)"/></g>
-        <!-- red4 -->
-        <g class="flow-dot" opacity="0"><animateMotion path="M944 360 C943 360 941 362 938 363 C935 365 930 368 926 371 C922 373 918 376 914 379 C910 381 907 385 904 388 C900 391 897 394 894 397 C890 401 887 404 884 407 C881 411 877 414 874 417 C870 420 866 422 863 425 C859 427 854 429 850 431 C846 433 842 435 837 437 C833 439 829 440 824 442 C820 444 816 445 811 447 C807 449 802 450 798 452 C794 454 792 457 788 459 C785 462 782 464 779 467 C777 470 775 475 773 478 C771 481 770 482 769 483" keyPoints="0;0;1;1" keyTimes="0;0.02;0.0467;1" calcMode="linear" begin="1.7s" dur="10.0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.022;0.0467;0.062;1" begin="1.7s" dur="10.0s" repeatCount="indefinite"/><circle r="248" fill="url(#flowScatter)"/><circle r="92" fill="url(#flowHalo)"/><circle r="30" fill="url(#flowCore)"/></g>
-        <!-- yellow2 -->
-        <g class="flow-dot" opacity="0"><animateMotion path="M303 554 C302 554 300 553 297 551 C294 550 289 547 284 546 C280 544 276 542 271 540 C267 538 263 536 259 534 C255 532 250 530 247 527 C243 524 240 521 238 517 C236 514 235 510 235 506 C236 502 237 497 239 494 C241 490 245 487 248 484 C252 481 256 479 260 477 C264 475 269 474 273 472 C278 471 282 469 287 468 C291 467 296 466 300 466 C305 465 310 465 314 464 C319 464 324 464 328 464 C333 464 338 464 342 465 C347 465 351 465 356 466 C361 466 365 467 370 467 C375 467 379 467 384 467 C389 467 393 467 398 467 C403 466 407 466 412 465 C417 465 421 464 426 464 C430 463 435 463 440 462 C444 462 449 462 454 461 C458 461 463 461 468 461 C472 461 477 461 482 461 C486 462 491 462 495 463 C500 464 505 464 509 465 C514 466 518 467 523 469 C527 470 532 471 536 473 C541 474 545 475 550 476 C554 477 559 478 563 478 C568 478 572 478 577 478 C581 477 586 477 590 476 C595 476 599 476 603 477 C607 478 611 480 614 483 C617 485 619 489 621 493 C623 496 626 500 628 503 C630 505 630 507 631 508" keyPoints="0;0;1;1" keyTimes="0;0.02;0.0467;1" calcMode="linear" begin="3.3s" dur="13.3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.022;0.0467;0.062;1" begin="3.3s" dur="13.3s" repeatCount="indefinite"/><circle r="248" fill="url(#flowScatter)"/><circle r="92" fill="url(#flowHalo)"/><circle r="30" fill="url(#flowCore)"/></g>
-        <!-- cyan1 -->
-        <g class="flow-dot" opacity="0"><animateMotion path="M982 626 C981 625 979 624 976 623 C972 621 967 619 963 617 C959 615 954 613 950 612 C946 610 942 608 937 606 C933 604 929 602 924 600 C920 599 916 597 911 595 C907 593 903 592 898 590 C894 588 890 586 885 585 C881 583 877 581 872 580 C868 578 864 576 859 575 C855 573 851 571 846 569 C842 568 838 566 833 565 C829 563 824 561 820 560 C816 558 811 557 807 556 C802 554 798 553 793 552 C789 551 783 550 780 549 C776 548 774 548 773 548" keyPoints="0;0;1;1" keyTimes="0;0.02;0.0467;1" calcMode="linear" begin="5.2s" dur="10.0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.022;0.0467;0.062;1" begin="5.2s" dur="10.0s" repeatCount="indefinite"/><circle r="248" fill="url(#flowScatter)"/><circle r="92" fill="url(#flowHalo)"/><circle r="30" fill="url(#flowCore)"/></g>
-        <!-- white5 -->
-        <g class="flow-dot" opacity="0"><animateMotion path="M339 682 C340 682 342 681 345 679 C348 678 353 675 357 673 C362 671 366 669 370 667 C374 665 379 663 383 662 C387 660 392 659 396 657 C400 655 405 654 409 652 C414 651 418 649 422 647 C426 645 431 643 435 641 C439 639 443 637 447 634 C451 632 455 629 459 627 C463 624 466 622 470 619 C474 616 478 614 482 611 C485 608 489 606 493 603 C497 601 501 598 505 596 C509 594 513 592 518 590 C522 588 526 586 531 584 C535 583 539 581 544 579 C548 578 553 576 557 575 C561 573 566 572 570 570 C575 569 579 567 583 566 C588 564 593 564 597 563 C600 562 602 562 603 562" keyPoints="0;0;1;1" keyTimes="0;0.02;0.0467;1" calcMode="linear" begin="7.4s" dur="10.0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.022;0.0467;0.062;1" begin="7.4s" dur="10.0s" repeatCount="indefinite"/><circle r="248" fill="url(#flowScatter)"/><circle r="92" fill="url(#flowHalo)"/><circle r="30" fill="url(#flowCore)"/></g>
-        <!-- yellow3 -->
-        <g class="flow-dot" opacity="0"><animateMotion path="M826 777 C827 776 829 774 830 771 C832 768 834 763 835 759 C836 755 836 751 835 747 C835 743 832 739 830 735 C827 732 824 728 820 726 C817 723 813 720 809 717 C805 715 801 712 797 710 C793 707 789 705 785 702 C781 699 778 697 774 694 C771 691 767 687 765 684 C762 680 760 676 758 672 C756 668 755 663 755 659 C755 655 755 650 756 645 C756 641 758 636 759 632 C760 627 762 623 763 618 C764 614 765 609 765 605 C765 600 764 596 763 592 C761 587 759 583 757 580 C754 576 750 572 748 569 C745 567 743 566 743 565" keyPoints="0;0;1;1" keyTimes="0;0.02;0.0467;1" calcMode="linear" begin="9.4s" dur="10.0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.022;0.0467;0.062;1" begin="9.4s" dur="10.0s" repeatCount="indefinite"/><circle r="248" fill="url(#flowScatter)"/><circle r="92" fill="url(#flowHalo)"/><circle r="30" fill="url(#flowCore)"/></g>
-        </svg>
-      </div>
-    </div>
-
-    <!-- 右：数据 -->
-    <div class="pane side-pane">
-      <div class="pane-hd"><svg class="ic"><use href="#i-check"></use></svg>文件状态<span class="en">STATUS</span></div>
-      <div class="metric"><svg class="ic"><use href="#i-check"></use></svg><span class="nm">现行有效</span><span class="v">1,204</span></div>
-      <div class="metric warn"><svg class="ic"><use href="#i-clock"></use></svg><span class="nm">待更新</span><span class="v">062</span></div>
-      <div class="metric"><svg class="ic"><use href="#i-archive"></use></svg><span class="nm">已作废归档</span><span class="v">020</span></div>
-      <div class="sub-hd">版本分布 <span class="tabs"><span class="on">月</span><span>季</span><span>年</span></span></div>
-      <div class="bars"><i style="height:32%"></i><i style="height:48%"></i><i style="height:41%"></i><i style="height:62%"></i><i style="height:55%"></i><i style="height:74%"></i><i style="height:68%"></i><i style="height:88%"></i><i style="height:71%"></i><i style="height:96%"></i><i style="height:83%"></i><i style="height:64%"></i></div>
-      <div class="bars-x"><span>01月</span><span>06月</span><span>12月</span></div>
-      <div class="pane-hd" style="border-top:1px solid var(--line2)"><svg class="ic"><use href="#i-clock"></use></svg>最近动态<span class="en">ACTIVITY</span></div>
-      <div class="feed">
-        <div class="feed-row"><i class="st"></i><span class="tx">质量手册 A/0 版发布</span><span class="tm">09:42</span></div>
-        <div class="feed-row"><i class="st b"></i><span class="tx">进货检验记录表更新</span><span class="tm">08:15</span></div>
-        <div class="feed-row"><i class="st a"></i><span class="tx">程序文件年度评审</span><span class="tm">昨天</span></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="strip">
-  <div class="strip-in">
-    <div class="strip-item"><span class="corner">FILES</span><div class="n">1,286</div><div class="t">受控文件总数</div></div>
-    <div class="strip-item"><span class="corner">DIRS</span><div class="n">012<small>级</small></div><div class="t">归档目录层级</div></div>
-    <div class="strip-item"><span class="corner">COVER</span><div class="n">93.6<small>%</small></div><div class="t">文件受控覆盖率</div></div>
-    <div class="strip-item"><span class="corner">SERVICE</span><div class="n">7×24<small>h</small></div><div class="t">开放调阅时间</div></div>
-  </div>
-</div>
-
-<section class="sec">
-  <div class="sec-in">
-    <div class="sec-hd">
-      <div class="k">CORE CAPABILITIES</div>
-      <h2>为体系文件管理而设计</h2>
-      <p>不做通用网盘，只解决质量文件的归档、检索与调阅。</p>
-    </div>
-    <div class="cards">
-      <div class="card"><div class="ci"><svg class="ic"><use href="#i-folder"></use></svg></div><h3>目录逐级归档</h3><p>按体系文件编码与部门分类建立目录树，层级展开即可定位，不用记文件名。</p></div>
-      <div class="card"><div class="ci"><svg class="ic"><use href="#i-eye"></use></svg></div><h3>在线预览</h3><p>PDF、图片与 Office 文档直接在浏览器打开，手机上也能看，不必先下载到本地。</p></div>
-      <div class="card"><div class="ci"><svg class="ic"><use href="#i-shield"></use></svg></div><h3>受控访问</h3><p>公开只读浏览与授权编辑分离，文件改动留痕在版本库，可追溯。</p></div>
-      <div class="card"><div class="ci"><svg class="ic"><use href="#i-mobile"></use></svg></div><h3>移动优先</h3><p>车间、办公室、外出审核——手机端完整适配，打开即可调阅文件。</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="band">
-  <h2>需要找一份文件？</h2>
-  <p>文件库无需登录，打开即用。</p>
-  <a class="btn btn-main" href="browse.html"><svg class="ic"><use href="#i-folder"></use></svg>进入文件库<svg class="ic"><use href="#i-arrow"></use></svg></a>
-</section>
-
-<footer class="footer">
-  <div class="footer-in">
-    <img src="assets/logo-dark.png" alt="森茂科技">
-    <span>森茂科技 · 体系文件管理平台</span>
-    <span class="sp"></span>
-    <span class="demo">看板数据为演示展示</span>
-    <a href="browse.html">文件库</a>
-    <a href="admin/">管理后台</a>
-  </div>
-</footer>
-
 <script>
-/* 全站禁用右键菜单：PC 右键 + 手机长按触发的 contextmenu */
-document.addEventListener('contextmenu',e=>e.preventDefault(),true);
-const btn=document.getElementById('menuBtn'),nav=document.getElementById('nav'),mask=document.getElementById('navMask');
-btn.onclick=()=>{const on=nav.classList.toggle('open');mask.classList.toggle('show',on);};
-mask.onclick=()=>{nav.classList.remove('open');mask.classList.remove('show');};
-nav.querySelectorAll('a').forEach(a=>a.onclick=()=>{nav.classList.remove('open');mask.classList.remove('show');});
-function tick(){
-  const d=new Date(),p=n=>String(n).padStart(2,'0');
-  document.getElementById('clock').textContent=d.getFullYear()+'/'+p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
-}
-tick();setInterval(tick,1000);
+document.addEventListener('contextmenu', event => event.preventDefault(), true);
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(e=>io.observe(e));
+function count(el){const to=parseFloat(el.dataset.n)||0,dec=(el.dataset.d||0),t0=performance.now(),dur=1200;
+ function step(t){const k=Math.min(1,(t-t0)/dur),v=to*(1-Math.pow(1-k,3));el.textContent=v.toFixed(dec)+(el.dataset.s||'');if(k<1)requestAnimationFrame(step);}requestAnimationFrame(step);}
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){count(e.target);cio.unobserve(e.target)}}),{threshold:.5});
+document.querySelectorAll('[data-n]').forEach(e=>cio.observe(e));
 </script>
-</body>
-</html>
+<script defer src="assets/rings/three.r134.min.js"></script>
+<script defer src="assets/rings/vanta.rings.seeded.min.js"></script>
+<script defer src="assets/rings/heartbeat.js"></script>
+</body></html>
