@@ -273,6 +273,7 @@ button,input{font:inherit;color:inherit}
       <button class="navb" id="navUp" title="上一级" aria-label="上一级">↑</button>
       <nav class="crumb" id="crumb" aria-label="当前位置"></nav>
       <button class="cmd crumb-link" id="copyFolder" type="button">复制目录链接</button>
+      <button class="cmd crumb-link" id="downloadFolder" type="button" title="下载当前文件夹（含子文件夹）">下载此文件夹</button>
       <button class="navb" id="navRefresh" title="刷新" aria-label="刷新">&#8635;</button>
     </div>
     <div class="searchbar" role="search">
@@ -302,6 +303,7 @@ button,input{font:inherit;color:inherit}
 <div class="pv-menu" id="pvMenu" role="menu"></div>
 
 <noscript><p>请启用 JavaScript 后使用文件库。</p></noscript>
+<script src="assets/jszip.min.js"></script>
 <script type="module" src="assets/browse.mjs"></script>
 </body>
 </html>

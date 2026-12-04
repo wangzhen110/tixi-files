@@ -199,6 +199,61 @@ async function downloadUrl(url,name){
   }catch(e){showErr('下载失败，请重试。'+e.message);}
 }
 
+/* 下载整个文件夹：递归收集文件 → 逐个取 blob → JSZip 打包 → 另存 */
+const ZIP_MAX_BYTES=200*1024*1024;   // 200MB 上限，防止内存爆掉
+const ZIP_CONCURRENCY=4;              // 并发取文件，别一次打满连接
+let zipping=false;
+function filesUnderFolder(folder){
+  const prefix=folder?ROOT+'/'+folder+'/':ROOT+'/';
+  // 也包含 folder 本身作为根：prefix 已带尾部斜杠
+  return catalog.items.filter(it=>it.t==='f'&&it.p.startsWith(prefix))
+    .map(it=>({p:it.p,rel:it.p.slice(prefix.length),s:it.s||0}));
+}
+async function downloadFolderZip(){
+  if(zipping||!catalog)return;
+  const btn=document.getElementById('downloadFolder');
+  const folderName=path?path.split('/').pop():'全部文件';
+  const files=filesUnderFolder(path);
+  if(!files.length){showErr('这个文件夹里没有可下载的文件。');return;}
+  const total=files.reduce((n,f)=>n+f.s,0);
+  if(total>ZIP_MAX_BYTES){showErr('文件夹总大小 '+fmtSize(total)+'，超过 '+fmtSize(ZIP_MAX_BYTES)+' 上限，请分目录下载。');return;}
+  if(typeof JSZip==='undefined'){showErr('打包组件未加载，请刷新页面重试。');return;}
+  zipping=true;btn.disabled=true;
+  const original=btn.textContent;
+  try{
+    const zip=new JSZip();
+    let done=0,failed=0;
+    for(let i=0;i<files.length;i+=ZIP_CONCURRENCY){
+      const batch=files.slice(i,i+ZIP_CONCURRENCY);
+      btn.textContent='打包中 '+Math.min(i+ZIP_CONCURRENCY,files.length)+'/'+files.length;
+      const results=await Promise.all(batch.map(async f=>{
+        try{
+          const {response,body}=await fetchArchive(rawUrl(f.p),{as:'blob'},180000);
+          if(!response.ok)throw new Error('HTTP '+response.status);
+          zip.file(f.rel,body);
+          return true;
+        }catch(e){return false;}
+      }));
+      failed+=results.filter(r=>!r).length;
+      done+=batch.length;
+    }
+    if(failed===files.length)throw new Error('所有文件下载失败，请重试');
+    btn.textContent='生成中…';
+    const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:4}});
+    const objectUrl=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=objectUrl;link.download=folderName+'.zip';
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
+    clearErr();
+    if(failed)showErr('已打包 '+files.length+' 个文件，其中 '+failed+' 个读取失败未包含。');
+  }catch(e){
+    showErr('打包失败：'+e.message);
+  }finally{
+    zipping=false;btn.disabled=false;btn.textContent=original;
+  }
+}
+
 async function load(refresh=false){
   if(catalog&&!refresh){renderDirectory();return;}
   const seq=++loadSeq;
@@ -241,6 +296,7 @@ function renderDirectory(){
     bindList(items);
   }
   renderTree();
+  syncDownloadBtn?.();
 }
 function goTo(value,updateHistory=true){
   if(updateHistory && value!==path)history.pushState(null,'',folderUrl(value));
@@ -463,6 +519,15 @@ copyFolder.onclick=async()=>{
     setTimeout(()=>{copyFolder.textContent='复制目录链接';},1600);
   }catch{showErr('浏览器无法访问剪贴板，可直接复制地址栏中的目录链接。');}
 };
+const downloadFolderBtn=document.getElementById('downloadFolder');
+downloadFolderBtn.onclick=downloadFolderZip;
+/* 目录无文件时禁用下载按钮 */
+function syncDownloadBtn(){
+  const has=!!catalog&&filesUnderFolder(path).length>0;
+  downloadFolderBtn.disabled=!has;
+  downloadFolderBtn.title=has?'下载当前文件夹（含子文件夹）':'当前文件夹没有可下载的文件';
+}
+syncDownloadBtn();
 
 /* 视图切换 */
 document.querySelectorAll('.vbtn').forEach(b=>b.onclick=()=>{
