@@ -4,6 +4,22 @@ import {githubClient, publishChange, writePath} from './archive-write.mjs';
 let request=null, path='', treeCache=null, currentItems=[], writing=false;
 try {localStorage.removeItem('tixi-auth-token');} catch {}
 
+/* 密码门：PBKDF2-HMAC-SHA256 60 万次 + AES-256-GCM 解出令牌。
+   密文公开可见，令牌只在内存，不写 localStorage。密码错误解不出令牌。 */
+const PAYLOAD = {"v":1,"s":"mbKfvKhx14+D8egw5wCb7Q==","i":"JJ3fizmj0M60pfpr","d":"qTdld+kZcZPKv7YJCGibWsuv4W/Jig6o7mn1UwRgTFilH+nrLRRcpGPZ7V3Bos6tbUzEcOsK0I4Q8eIVlpnoPWwtLhKKHTmM9DKueK+A/s9IcNrBvh498oC2A/h7WwOzqBwRqv11ywYc68qfhfD+zywRRDDh+ZiYqdxK/B7i7So=","it":600000};
+function b64ToBytes(s){const bin=atob(s);const out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;}
+async function decryptToken(password){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey(
+    {name:'PBKDF2',salt:b64ToBytes(PAYLOAD.s),iterations:PAYLOAD.it,hash:'SHA-256'},
+    base,{name:'AES-GCM',length:256},false,['decrypt']
+  );
+  const plain=await crypto.subtle.decrypt(
+    {name:'AES-GCM',iv:b64ToBytes(PAYLOAD.i)},key,b64ToBytes(PAYLOAD.d)
+  );
+  return JSON.parse(new TextDecoder().decode(plain)).token;
+}
+
 function ico(id,cls){return '<svg class="ic'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#'+id+'"></use></svg>';}
 let toastTimer;
 function toast(msg){const r=document.getElementById('toastRoot');r.innerHTML='<div class="toast">'+esc(msg)+'</div>';clearTimeout(toastTimer);toastTimer=setTimeout(()=>r.innerHTML='',3500);}
@@ -18,14 +34,22 @@ window.addEventListener('resize',()=>{if(window.innerWidth>720)closeDrawer();});
 
 async function unlock(){
   const field=document.getElementById('pwd'), status=document.getElementById('loginErr');
-  const btn=document.getElementById('go'), token=field.value.trim();
+  const btn=document.getElementById('go'), password=field.value;
   if(btn.disabled)return;
-  if(!/^[A-Za-z0-9_]{20,512}$/.test(token)){status.textContent='请输入有效的 GitHub 访问令牌';return;}
-  field.value='';status.textContent='';btn.disabled=true;btn.textContent='正在验证…';
+  if(!password){status.textContent='请输入密码';return;}
+  status.textContent='';btn.disabled=true;btn.textContent='正在解密…';
+  let token;
+  try{
+    token=await decryptToken(password);
+  }catch(e){
+    field.value='';status.textContent='密码错误，请重试';field.focus();
+    btn.disabled=false;btn.textContent='进入后台';return;
+  }
+  field.value='';btn.textContent='正在验证…';
   try{
     const client=githubClient(token);
     const repo=await client('');
-    if(repo.permissions?.push!==true)throw new Error('账号需要具有仓库写入权限');
+    if(repo.permissions?.push!==true)throw new Error('账号权限不足，请联系管理员');
     await client('/git/ref/heads/'+BRANCH);
     request=client;
     document.getElementById('loginPage').classList.add('hidden');

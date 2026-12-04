@@ -236,11 +236,11 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
     <div class="login-hd">
       <a class="site-brand" href="../" aria-label="森茂科技首页"><img src="../assets/logo-dark.png" width="320" height="134" alt="森茂"></a>
       <h1>体系文件管理</h1>
-      <p>使用对此仓库有 Contents 写入权限的 GitHub 令牌登录。令牌仅在当前页面使用。</p>
+      <p>输入你设置的密码进入后台。访问令牌已加密保存，密码错误无法解出令牌。</p>
     </div>
     <div class="login-bd">
-      <label for="pwd">GitHub 访问令牌</label>
-      <input id="pwd" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="512">
+      <label for="pwd">你的密码</label>
+      <input id="pwd" type="password" autocomplete="current-password" placeholder="请输入密码">
       <button id="go" class="btn primary block">进入后台</button>
       <div id="loginErr" role="alert"></div>
       <p class="foot">只是浏览文件？<a href="../browse.html">前往公开浏览页</a></p>
