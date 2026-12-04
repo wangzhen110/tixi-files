@@ -551,25 +551,43 @@ function buildTreeNodes(){
   const sortRec=a=>{a.sort((x,y)=>x.name.localeCompare(y.name,'zh-CN'));a.forEach(n=>sortRec(n.children));};
   sortRec(roots);return roots;
 }
+/* 记住展开状态：切目录或刷新后仍保持用户的展开/收起 */
+const EXPAND_STORE='tixi-tree-expanded';
+const expandedPaths=new Set();
+try{const saved=JSON.parse(localStorage.getItem(EXPAND_STORE)||'[]');if(Array.isArray(saved))saved.forEach(p=>{if(typeof p==='string')expandedPaths.add(p);});}catch(e){}
+const saveExpanded=()=>{try{localStorage.setItem(EXPAND_STORE,JSON.stringify([...expandedPaths]));}catch(e){}};
 function renderTreeItems(nodes,container){
   nodes.forEach(n=>{
+    const isOpen=expandedPaths.has(n.path);
     const item=document.createElement('div');item.className='tree-item'+(path===n.path?' active':'');
+    item.dataset.treePath=n.path;
     const hasKids=n.children&&n.children.length;
     item.innerHTML='<span class="tw">'+(hasKids?ico('i-right','ar'):'')+'</span>'+ico('i-folder','fld')+'<span class="tx">'+esc(n.name)+'</span>';
-    item.onclick=()=>goTo(n.path);
+    let kids=null,arrow=null;
+    const setOpen=opening=>{
+      if(!kids)return;
+      kids.classList.toggle('hidden',!opening);
+      arrow?.classList.toggle('open',opening);
+      item.setAttribute('aria-expanded',String(opening));
+      if(opening)expandedPaths.add(n.path);else expandedPaths.delete(n.path);
+      saveExpanded();
+    };
+    const toggle=()=>{if(!kids)return false;setOpen(kids.classList.contains('hidden'));return true;};
+    // 整行点击：有子文件夹则展开/收起，同时跳转；无子文件夹只跳转
+    item.onclick=()=>{toggle();goTo(n.path);};
     bindTreeItem(item);
     container.appendChild(item);
-    const arrow=item.querySelector('.ar');
+    arrow=item.querySelector('.ar');
     if(hasKids){
-      const kids=document.createElement('div');kids.className='tree-children hidden';
+      kids=document.createElement('div');kids.className='tree-children'+(isOpen?'':' hidden');
       renderTreeItems(n.children,kids);
       item.after(kids);
-      arrow.onclick=e=>{e.stopPropagation();kids.classList.toggle('hidden');arrow.classList.toggle('open');};
+      arrow.onclick=e=>{e.stopPropagation();toggle();};
+      item.setAttribute('aria-expanded',String(isOpen));
+      if(isOpen)arrow.classList.add('open');
       item.addEventListener('keydown',e=>{
         if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
-          e.preventDefault();
-          kids.classList.toggle('hidden',e.key==='ArrowLeft');
-          arrow.classList.toggle('open',e.key==='ArrowRight');
+          e.preventDefault();setOpen(e.key==='ArrowRight');
         }
       });
     }
@@ -588,6 +606,6 @@ function renderTree(){
   el.appendChild(root);
   renderTreeItems(buildTreeNodes(),el);
   const active=el.querySelector('.tree-item.active');
-  if(active&&active!==root){let p=active.parentElement;while(p&&p.classList&&p.classList.contains('tree-children')){p.classList.remove('hidden');const prev=p.previousElementSibling;if(prev)prev.querySelector('.ar')?.classList.add('open');p=p.parentElement;}}
+  if(active&&active!==root){let p=active.parentElement;while(p&&p.classList&&p.classList.contains('tree-children')){p.classList.remove('hidden');const prev=p.previousElementSibling;if(prev){prev.querySelector('.ar')?.classList.add('open');prev.setAttribute?.('aria-expanded','true');if(prev.dataset.treePath)expandedPaths.add(prev.dataset.treePath);}p=p.parentElement;}saveExpanded();}
 }
 load();
