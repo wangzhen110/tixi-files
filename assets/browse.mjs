@@ -67,11 +67,26 @@ function sortItems(a){
   });
 }
 /* 当前目录的直接子项 */
+let searchIndex=null;                       // catalog 变化时重建，避免每次按键全量归一化
+function ensureSearchIndex(){
+  if(searchIndex)return searchIndex;
+  searchIndex=new Map();
+  for(const it of catalog.items){
+    searchIndex.set(it.p,it.p.slice(ROOT.length+1).normalize('NFKC').toLowerCase());
+  }
+  return searchIndex;
+}
 function itemsHere(){
   const prefix=path?ROOT+'/'+path+'/':ROOT+'/';
   const terms=search.value.normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
+  if(terms.length){
+    const index=ensureSearchIndex();
+    return sortItems(catalog.items.filter(it=>{
+      const hay=index.get(it.p);
+      return terms.every(word=>hay.includes(word));
+    }).map(it=>({name:it.n,type:it.t==='d'?'dir':'file',size:it.s||0,path:it.p,mt:it.mt||''})));
+  }
   return sortItems(catalog.items.filter(it=>{
-    if(terms.length)return terms.every(word=>it.p.slice(ROOT.length+1).normalize('NFKC').toLowerCase().includes(word));
     if(!it.p.startsWith(prefix))return false;
     const rel=it.p.slice(prefix.length);
     return rel&&!rel.includes('/');
@@ -134,7 +149,7 @@ function renderList(items){
   items.forEach((it,idx)=>{
     const isDir=it.type==='dir',raw=rawUrl(it.path);
     h+='<div class="row'+(isDir?' folder':'')+'" data-idx="'+idx+'">';
-    h+='<div class="nm">'+ico(isDir?'i-folder':fileIconId(it.name),isDir?'':'file')+'<span class="tx">'+esc(it.name)+(search.value.trim()?'<small class="result-path">'+esc(it.path.slice(ROOT.length+1,it.path.lastIndexOf('/'))||'全部文件')+'</small>':'')+'</span></div>';
+    h+='<div class="nm">'+ico(isDir?'i-folder':fileIconId(it.name),isDir?'':'file')+'<span class="tx" tabindex="0" role="button" data-act="'+idx+'" aria-label="'+(isDir?'打开文件夹 ':'预览 ')+esc(it.name)+'">'+esc(it.name)+(search.value.trim()?'<small class="result-path">'+esc(it.path.slice(ROOT.length+1,it.path.lastIndexOf('/'))||'全部文件')+'</small>':'')+'</span></div>';
     h+='<div class="dt">'+(isDir?'':(it.mt?fmtTime(it.mt):'—'))+'</div>';
     h+='<div class="ty">'+typeOf(it)+'</div>';
     h+='<div class="sz">'+(isDir?'':fmtSize(it.size))+'</div><div class="op">';
@@ -187,6 +202,15 @@ function bindList(items){
       const it=items[+r.dataset.idx];if(it)openFile(it);
     };
   });
+  // 键盘：聚焦名称后回车等于打开（文件夹）或预览（文件）
+  el.querySelectorAll('.tx[data-act]').forEach(s=>{
+    s.onkeydown=e=>{
+      if(e.key!=='Enter'&&e.key!==' ')return;
+      e.preventDefault();
+      const it=items[+s.dataset.act];if(!it)return;
+      if(it.type==='dir')openFolder(it);else openFile(it);
+    };
+  });
   el.querySelectorAll('.grid .card').forEach(c=>{
     c.onclick=()=>{const it=items[+c.dataset.idx];if(it.type==='dir')openFolder(it);else openFile(it);};
     c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click();}};
@@ -203,6 +227,21 @@ async function downloadUrl(url,name){
 const ZIP_MAX_BYTES=200*1024*1024;   // 200MB 上限，防止内存爆掉
 const ZIP_CONCURRENCY=4;              // 并发取文件，别一次打满连接
 let zipping=false;
+/* JSZip 只在真要打包时才加载：首屏不为它多付 95KB */
+let jszipLoading=null;
+function loadJSZip(){
+  if(typeof JSZip!=='undefined')return Promise.resolve();
+  if(!jszipLoading){
+    jszipLoading=new Promise((resolve,reject)=>{
+      const s=document.createElement('script');
+      s.src='assets/jszip.min.js';
+      s.onload=()=>typeof JSZip==='undefined'?reject(new Error('打包组件未就绪')):resolve();
+      s.onerror=()=>{jszipLoading=null;reject(new Error('打包组件加载失败，请检查网络后重试'));};
+      document.head.append(s);
+    });
+  }
+  return jszipLoading;
+}
 function filesUnderFolder(folder){
   const prefix=folder?ROOT+'/'+folder+'/':ROOT+'/';
   // 也包含 folder 本身作为根：prefix 已带尾部斜杠
@@ -217,10 +256,11 @@ async function downloadFolderZip(){
   if(!files.length){showErr('这个文件夹里没有可下载的文件。');return;}
   const total=files.reduce((n,f)=>n+f.s,0);
   if(total>ZIP_MAX_BYTES){showErr('文件夹总大小 '+fmtSize(total)+'，超过 '+fmtSize(ZIP_MAX_BYTES)+' 上限，请分目录下载。');return;}
-  if(typeof JSZip==='undefined'){showErr('打包组件未加载，请刷新页面重试。');return;}
   zipping=true;btn.disabled=true;
   const original=btn.textContent;
   try{
+    btn.textContent='准备打包…';
+    await loadJSZip();
     const zip=new JSZip();
     let done=0,failed=0;
     for(let i=0;i<files.length;i+=ZIP_CONCURRENCY){
@@ -272,7 +312,7 @@ async function load(refresh=false){
       data=await catalogFromApi(signal);fallback=true;
     }
     if(seq!==loadSeq)return;
-    catalog=data;usingFallback=fallback;renderDirectory();
+    catalog=data;usingFallback=fallback;searchIndex=null;treeBuilt=false;renderDirectory();
   }catch(e){
     if(seq!==loadSeq||signal.aborted)return;
     if(!catalog){listEl.innerHTML='<div class="empty"><p>文件读取失败</p><button class="btn" type="button">重试</button></div>';listEl.querySelector('button').onclick=()=>load(true);}
@@ -289,27 +329,45 @@ function renderDirectory(){
   document.getElementById('indexTime').textContent=usingFallback?'实时读取':(catalog.generatedAt?'索引更新 '+fmtTime(catalog.generatedAt):'');
   document.getElementById('count').textContent=(searching?'搜索结果 ':'')+items.length+' 项';
   if(!items.length){
-    const message=searching?'没有找到匹配文件':missing?'这个文件夹已不存在':'这个文件夹是空的';
-    listEl.innerHTML='<div class="empty">'+ico('i-folder')+'<p>'+message+'</p></div>';
+    if(searching){
+      listEl.innerHTML='<div class="empty">'+ico('i-file')+'<p>没有找到匹配「'+esc(search.value.trim())+'」的文件</p>'
+        +'<span>换个关键词试试，或者直接按目录逐级查找。</span>'
+        +'<button class="btn" type="button" data-empty-clear>清空搜索</button></div>';
+      listEl.querySelector('[data-empty-clear]').onclick=()=>clearSearch.click();
+    }else if(missing){
+      listEl.innerHTML='<div class="empty">'+ico('i-folder')+'<p>这个文件夹已不存在</p>'
+        +'<span>它可能已被移动或删除。</span>'
+        +'<button class="btn" type="button" data-empty-up>返回上一级</button></div>';
+      listEl.querySelector('[data-empty-up]').onclick=()=>document.getElementById('navUp').click();
+    }else{
+      listEl.innerHTML='<div class="empty">'+ico('i-folder')+'<p>这个文件夹是空的</p><span>里面还没有公开的文件。</span></div>';
+    }
   }else{
     listEl.innerHTML=view==='list'?renderList(items):renderGrid(items);
     bindList(items);
   }
-  renderTree();
+  // 目录树只在索引变化时重建；日常切换目录只改高亮，滚动位置和焦点都不丢
+  if(!treeBuilt)buildTree();else syncTreeActive();
   syncDownloadBtn?.();
 }
 function goTo(value,updateHistory=true){
   if(updateHistory && value!==path)history.pushState(null,'',folderUrl(value));
   path=value;
   clearErr();
-  search.value='';clearSearch.hidden=true;
+  clearTimeout(searchTimer);search.value='';clearSearch.hidden=true;
   closePreview();closeDrawer();
   if(catalog)renderDirectory();else if(!loader)load();
 }
 const openFolder=it=>goTo(it.path.slice(ROOT.length+1));
 window.addEventListener('popstate',()=>goTo(requestedFolder(),false));
-search.addEventListener('input',()=>{clearSearch.hidden=!search.value;if(catalog)renderDirectory();});
-clearSearch.onclick=()=>{search.value='';clearSearch.hidden=true;if(catalog)renderDirectory();search.focus();};
+/* 搜索：按键后稍等片刻再重绘，大目录里连续输入不会卡 */
+let searchTimer=0;
+search.addEventListener('input',()=>{
+  clearSearch.hidden=!search.value;
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(()=>{if(catalog)renderDirectory();},160);
+});
+clearSearch.onclick=()=>{clearTimeout(searchTimer);search.value='';clearSearch.hidden=true;if(catalog)renderDirectory();search.focus();};
 
 /* 预览悬浮窗：拖标题栏或未放大的图片移动；关闭按钮 / Esc 关闭；背景页面仍可操作 */
 let pvDrag=null;
@@ -597,15 +655,50 @@ function bindTreeItem(item){
   item.tabIndex=0;item.setAttribute('role','button');
   item.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();item.click();}};
 }
-function renderTree(){
+let treeBuilt=false;
+function buildTree(){
   const el=document.getElementById('tree');
   el.innerHTML='';
-  const root=document.createElement('div');root.className='tree-item'+(path===''?' active':'');
+  const root=document.createElement('div');root.className='tree-item';
   root.innerHTML='<span class="tw"></span>'+ico('i-home','fld')+'<span class="tx">全部文件</span>';
   root.onclick=()=>goTo('');bindTreeItem(root);
   el.appendChild(root);
   renderTreeItems(buildTreeNodes(),el);
-  const active=el.querySelector('.tree-item.active');
-  if(active&&active!==root){let p=active.parentElement;while(p&&p.classList&&p.classList.contains('tree-children')){p.classList.remove('hidden');const prev=p.previousElementSibling;if(prev){prev.querySelector('.ar')?.classList.add('open');prev.setAttribute?.('aria-expanded','true');if(prev.dataset.treePath)expandedPaths.add(prev.dataset.treePath);}p=p.parentElement;}saveExpanded();}
+  treeBuilt=true;
+  syncTreeActive();
+}
+/* 只改高亮并展开当前目录的祖先，不重建 DOM */
+function syncTreeActive(){
+  const el=document.getElementById('tree');
+  el.querySelectorAll('.tree-item.active').forEach(n=>n.classList.remove('active'));
+  const root=el.firstElementChild;
+  let target=root;
+  if(path){
+    el.querySelectorAll('.tree-item[data-tree-path]').forEach(n=>{if(n.dataset.treePath===path)target=n;});
+  }
+  target.classList.add('active');
+  if(target===root)return;
+  let p=target.parentElement,changed=false;
+  while(p&&p.classList.contains('tree-children')){
+    if(p.classList.contains('hidden')){p.classList.remove('hidden');changed=true;}
+    const prev=p.previousElementSibling;
+    if(prev){
+      prev.querySelector('.ar')?.classList.add('open');
+      prev.setAttribute('aria-expanded','true');
+      if(prev.dataset.treePath&&!expandedPaths.has(prev.dataset.treePath)){
+        expandedPaths.add(prev.dataset.treePath);changed=true;
+      }
+    }
+    p=p.parentElement;
+  }
+  if(changed)saveExpanded();
+  // 当前目录若在展开后的可视范围之外，把它滚进视野
+  if(target.scrollIntoView){
+    const box=el.closest('.sidebar');
+    if(box&&box.scrollHeight>box.clientHeight){
+      const r=target.getBoundingClientRect(),b=box.getBoundingClientRect();
+      if(r.top<b.top||r.bottom>b.bottom)target.scrollIntoView({block:'nearest'});
+    }
+  }
 }
 load();

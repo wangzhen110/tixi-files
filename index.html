@@ -3,7 +3,8 @@
 <title>森茂科技 · 体系文件管理平台</title>
 <meta name="description" content="森茂科技体系文件数字化管理平台，质量认证文件集中归档、在线预览、随时调阅。">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; object-src 'none'">
+<meta name="theme-color" content="#070B18">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="icon" href="assets/favicon-sm.svg" type="image/svg+xml"><link rel="icon" href="assets/favicon-sm.ico" sizes="any" type="image/x-icon"><style>
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;overflow-x:hidden}
@@ -66,7 +67,7 @@ footer{padding:30px 0;border-top:1px solid rgba(120,230,220,.14);font-size:12px;
 .reveal.in{opacity:1;transform:none}
 
 
-.kicker{color:#6FEBD2}h1 i{background:linear-gradient(90deg,#24DEC0,#79C7FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kicker{color:#6FEBD2}h1 i{background:linear-gradient(90deg,#24DEC0,#79C7FF);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
 .lead{color:#9AB7C8}
 @media(max-width:900px){
  .hero-in{grid-template-columns:1fr;padding-top:52px;gap:36px}
@@ -76,13 +77,13 @@ footer{padding:30px 0;border-top:1px solid rgba(120,230,220,.14);font-size:12px;
  .hero::after{background:linear-gradient(180deg,rgba(7,11,24,.92) 0%,rgba(7,11,24,.72) 60%,rgba(7,11,24,.30) 100%)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
-html{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-img,a{-webkit-user-drag:none;-webkit-touch-callout:none}
+html{-webkit-touch-callout:none}
+img,a{-webkit-user-drag:none}
 input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text}
 </style></head><body>
 
 <section class="hero" id="hero">
-<div id="rings-background" aria-hidden="true"><img id="rings-poster" alt="" src="assets/rings/poster.png"></div>
+<div id="rings-background" aria-hidden="true"><picture><source srcset="assets/rings/poster.webp" type="image/webp"><img id="rings-poster" alt="" src="assets/rings/poster.png" fetchpriority="high" decoding="async"></picture></div>
 <header class="top wrap">
  <a class="brand" href="./" aria-label="森茂科技首页"><img class="brand-logo" id="brand-logo" src="assets/logo-dark.png" width="320" height="134" alt="森茂科技"></a>
  <span class="sp"></span>
@@ -116,7 +117,4 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 <footer><div class="foot-in"><span>森茂科技 · 体系文件管理平台</span><span class="sp"></span><span>ISO 9001 · SM-102001</span></div></footer>
 </section>
 <script type="module" src="assets/home.mjs"></script>
-<script defer src="assets/rings/three.r134.min.js"></script>
-<script defer src="assets/rings/vanta.rings.seeded.min.js"></script>
-<script defer src="assets/rings/heartbeat.js"></script>
 </body></html>

@@ -29,7 +29,7 @@
 .archive-ui a {color: var(--brand);}
 .archive-ui :focus-visible {outline: 2px solid var(--brand);outline-offset: 2px;}
 .archive-ui .topbar {
-  background: linear-gradient(90deg, #0b1722 45%, rgba(11,23,34,.91) 83%, rgba(11,23,34,.84)), url("rings/poster.png") right 42% / 400px auto no-repeat, #0b1722;
+  background: linear-gradient(90deg, #0b1722 45%, rgba(11,23,34,.91) 83%, rgba(11,23,34,.84)), url("rings/topbar.webp") right 42% / 400px auto no-repeat, #0b1722;
 }
 .archive-ui .site-brand {display:inline-flex;align-items:center;flex:none;}
 .archive-ui .site-brand img {display:block;width:94px;height:auto;}
@@ -67,7 +67,7 @@
 }
 
 .archive-admin .login-wrap {
-  background:linear-gradient(130deg,#0b1420 30%,rgba(11,20,32,.87)),url("rings/poster.png") center right / cover no-repeat;
+  background:linear-gradient(130deg,#0b1420 30%,rgba(11,20,32,.87)),image-set(url("rings/poster.webp") type("image/webp"),url("rings/poster.png") type("image/png")) center right / cover no-repeat;
 }
 .archive-admin .login-card {border-radius:8px;box-shadow:0 20px 60px #060e18;}
 .archive-admin .login-hd h1 {font-size:23px;margin:12px 0 0;}
