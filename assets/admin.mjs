@@ -6,7 +6,7 @@ try {localStorage.removeItem('tixi-auth-token');} catch {}
 
 /* 密码门：PBKDF2-HMAC-SHA256 60 万次 + AES-256-GCM 解出令牌。
    密文公开可见，令牌只在内存，不写 localStorage。密码错误解不出令牌。 */
-const PAYLOAD = {"v":1,"s":"mbKfvKhx14+D8egw5wCb7Q==","i":"JJ3fizmj0M60pfpr","d":"qTdld+kZcZPKv7YJCGibWsuv4W/Jig6o7mn1UwRgTFilH+nrLRRcpGPZ7V3Bos6tbUzEcOsK0I4Q8eIVlpnoPWwtLhKKHTmM9DKueK+A/s9IcNrBvh498oC2A/h7WwOzqBwRqv11ywYc68qfhfD+zywRRDDh+ZiYqdxK/B7i7So=","it":600000};
+const PAYLOAD = {"v":1,"s":"i2UwQQMt1ZESK5pZjgP0jg==","i":"yeTKuYCpaPdsH6B8","d":"gcUt0ax/l1fVvApFyIKD+nTrRUipBhpc2kvplX2iuVLUY9JY/cL6QrGVToShT94g61VeR2xXm5NsHVIdmbj8emvOKLgjEYImx/RvqjBDmsNEvnSm+PN0ZnHW4BvQYQIOgB9pjXWTSm8KxkOBf4BKNZ61hGJZinYzrDnO4vx6yGI=","it":600000};
 function b64ToBytes(s){const bin=atob(s);const out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;}
 async function decryptToken(password){
   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
